@@ -1,0 +1,64 @@
+name: develop-docker
+
+on:
+#  workflow_dispatch:
+  push:
+     branches:
+        - develop
+
+# Run the deployment script
+jobs:
+   deploy:
+      runs-on: develop-backend
+      steps:
+         - name: change file permissions right before executing actions/checkout
+           run: sudo chown -R ubuntu:www-data /home/ubuntu/backend/_work/backendapi/backendapi/
+           
+         - uses: actions/checkout@v2
+         
+         - name: Deploy to server  
+           run: cd /home/ubuntu/backend/_work/backendapi/backendapi
+         
+         - name: Start deployment
+           run: echo "Deployment started........"
+           
+         - name: git pull the latest version of the app
+           run: git pull origin develop
+           
+         - name: cp env to docker directory
+           run: cd /home/ubuntu/temp && cp .env /home/ubuntu/backend/_work/backendapi/backendapi && cd /home/ubuntu/backend/_work/backendapi/backendapi && sudo chown -v -R ubuntu:www-data /home/ubuntu/backend/_work/backendapi/backendapi/.env && sudo chown -v -R ubuntu:www-data /home/ubuntu/backend/_work/backendapi/backendapi/app/Http/Controllers
+         
+#         - name: Remove contents of /var/www/html/BackendAPIdirectory and copy contents of /home/ubuntu/Backend into it.
+#           run: sudo cp -rT /home/ubuntu/Backend/_work/BackendAPI/BackendAPI/ /var/www/html/BackendAPIdirectory/.   
+#sudo rm -rf /var/www/html/BackendAPIdirectory/. &&         
+         - name: who am i?
+           run: whoami && docker image ls
+           
+         - name: Build and Push Docker Image
+           uses: mr-smithers-excellent/docker-build-push@v4
+           with:
+             image: afridev/afrihealth-repo
+             registry: docker.io
+             username: ${{ secrets.DOCKER_USERNAME }}
+             password: ${{ secrets.DOCKER_PASSWORD }}
+           
+         - name: Docker compose ps
+           run: docker-compose ps
+           
+##         - name: Docker compose down
+##           run: cd /home/ubuntu/backend/_work/backendapi/backendapi/ && docker-compose down --remove-orphans
+           
+         - name: Docker compose up and Docker ps
+           run: cd /home/ubuntu/backend/_work/backendapi/backendapi/ && docker-compose up -d && docker-compose ps
+
+##         - name: Docker compose down
+##           run: cd /home/ubuntu/backend/_work/backendapi/backendapi/ && docker-compose down --remove-orphans
+
+#         - name: rm -rf docker-compose.yml
+#           run: cd /var/www/html/BackendAPIdirectory && sudo rm -fr docker-compose.yml && cd /home/ubuntu/tempdir && sudo cp docker-compose.yml /var/www/html/BackendAPIdirectory
+
+#         - name: Docker compose down
+#           run: docker-compose down
+         
+         - name: Docker compose up and Docker ps
+           run: cd /var/www/html/BackendAPIdirectory && docker-compose up -d --scale php=4 && docker-compose ps
