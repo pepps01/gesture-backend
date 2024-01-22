@@ -61,4 +61,4 @@ jobs:
 #           run: docker-compose down
          
          - name: Docker compose up and Docker ps
-           run: cd /var/www/html/BackendAPIdirectory && docker-compose up -d --scale php=4 && docker-compose ps
+           run: cd /home/ubuntu/backend/_work/backendapi/backendapi/ && docker-compose up -d --scale php=4 && docker-compose ps
