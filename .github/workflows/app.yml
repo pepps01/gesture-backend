@@ -45,8 +45,8 @@ jobs:
          - name: Docker compose ps
            run: docker-compose ps
            
-##         - name: Docker compose down
-##           run: cd /home/ubuntu/backend/_work/backendapi/backendapi/ && docker-compose down --remove-orphans
+         - name: Docker compose down
+           run: cd /home/ubuntu/backend/_work/backendapi/backendapi/ && docker-compose down --remove-orphans
            
          - name: Docker compose up and Docker ps
            run: cd /home/ubuntu/backend/_work/backendapi/backendapi/ && docker-compose up -d && docker-compose ps
@@ -60,5 +60,6 @@ jobs:
 #         - name: Docker compose down
 #           run: docker-compose down
          
-         - name: Docker compose up and Docker ps
-           run: cd /home/ubuntu/backend/_work/backendapi/backendapi/ && docker-compose up -d --scale php=4 && docker-compose ps
+#         - name: Docker compose up and Docker ps
+#           run: cd /home/ubuntu/backend/_work/backendapi/backendapi/ && docker-compose up -d 
+##--scale php=4 && docker-compose ps
