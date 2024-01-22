@@ -25,6 +25,8 @@ RUN composer install --no-progress --no-interaction
 # Set the proper permissions
 RUN chown -R www-data:www-data /var/www/html/storage
 
+RUN chown -R www-data:www-data /var/www/html
+
 # Expose port 9000 for PHP-FPM
 EXPOSE 9000
 
