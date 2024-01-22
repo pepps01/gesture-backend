@@ -9,7 +9,7 @@ on:
 # Run the deployment script
 jobs:
    deploy:
-      runs-on: develop-backend
+      runs-on: develop-docker
       steps:
          - name: change file permissions right before executing actions/checkout
            run: sudo chown -R ubuntu:www-data /home/ubuntu/backend/_work/backendapi/backendapi/
