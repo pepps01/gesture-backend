@@ -9,9 +9,6 @@ services:
         volumes:
             - .:/var/www/html
         command: ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
-        depends_on:
-            - mysql
-            - redis
         environment:
             - APP_ENV=${APP_ENV}
             - CONTAINER_ROLE=app
@@ -19,19 +16,3 @@ services:
             - MYSQL_DATABASE=${DB_DATABASE}
             - MYSQL_USER=${DB_USERNAME}
             - MYSQL_PASSWORD=${DB_PASSWORD}
-
-    mysql:
-        image: mysql:8.0
-        ports:
-            - "3305:3306"
-        environment:
-            MYSQL_DATABASE: ${DB_DATABASE}
-            MYSQL_USER: ${DB_USERNAME}
-            MYSQL_PASSWORD: ${DB_PASSWORD}
-            MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
-
-    redis:
-        image: redis:alpine
-        command: redis-server --appendonly yes --requirepass  "${REDIS_PASSWORD}"
-        ports:
-            - 6379:6379

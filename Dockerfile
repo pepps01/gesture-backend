@@ -16,18 +16,14 @@ RUN apt-get update && \
 # Clear cache
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# # Install Composer globally
-# RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-
-# Get latest Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-ENV COMPOSER_ALLOW_SUPERUSER 1
+# Install Composer globally
+RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
 # Copy the application files to the container
 COPY . /var/www/html
 
 # Install Laravel dependencies
-RUN composer install --no-progress --no-interaction --prefer-dist
+RUN composer install --no-progress --no-interaction --ignore-platform-reqs --no-autoloader --no-scripts
 
 # Set the proper permissions
 RUN chown -R www-data:www-data /var/www/html/ \
@@ -40,3 +36,4 @@ EXPOSE 9000
 
 # Start PHP-FPM
 CMD ["php-fpm"]
+
