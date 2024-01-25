@@ -78,10 +78,11 @@ class DriverController extends Controller
     {
         $data = $request->validated();
 
+        $user = User::where('id', auth()->user()->id)->first();
         $driver = Driver::where('user_id', auth()->user()->id)->first();
         $data['driver_id'] = $driver->id;
-        $checkVehicle = Vehicle::where('driver_id', $driver->id)->exists();
-        abort_if($checkVehicle, ApiResponse::errorResponse("You have a vehicle registered already", Response::HTTP_CONFLICT));
+        // $checkVehicle = Vehicle::where('driver_id', $driver->id)->exists();
+        // abort_if($checkVehicle, ApiResponse::errorResponse("You have a vehicle registered already", Response::HTTP_CONFLICT));
 
         $plateNumberString = base64_decode($data['plate_number_on_car_photo']);
         $data['plate_number_on_car_photo'] = pushFileStringToStorage($plateNumberString, 'plate_number_on_car_photo');
@@ -98,8 +99,8 @@ class DriverController extends Controller
         $data['status'] = self::get_vehicle_status($data['year']);
 
         Vehicle::create($data);
-        $driverResource = new DriverResource($driver);
-        return ApiResponse::successResponseWithData($driverResource, "Vehicle was added successfully", Response::HTTP_CREATED);
+        $userResource = new UserResource($user);
+        return ApiResponse::successResponseWithData($userResource, "Vehicle was added successfully", Response::HTTP_CREATED);
     }
 
     public function editVehicle(UpdateVehicleRequest $request, Vehicle $vehicle)
