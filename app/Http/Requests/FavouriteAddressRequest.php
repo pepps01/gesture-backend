@@ -24,7 +24,6 @@ class FavouriteAddressRequest extends FormRequest
     public function rules()
     {
         return [
-            'fav_name' => ['nullable', 'string'],
             'fav_location' => ['required', 'string']
         ];
     }
