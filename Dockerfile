@@ -34,9 +34,10 @@ RUN chown -R www-data:www-data /var/www/html/ \
 # Expose port 9000 for PHP-FPM
 EXPOSE 9000
 
-# # Run Laravel migrations
-# RUN php artisan migrate --force
-# RUN php artisan passport:install
+# Run necessary Laravel commands
+RUN php artisan migrate --force
+RUN php artisan passport:install
+RUN php artian db:seed
 
 # Start PHP-FPM
 CMD ["php-fpm"]
