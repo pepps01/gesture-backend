@@ -37,7 +37,7 @@ EXPOSE 9000
 # Run necessary Laravel commands
 RUN php artisan migrate --force
 RUN php artisan passport:install
-RUN php artian db:seed
+RUN php artisan db:seed
 
 # Start PHP-FPM
 CMD ["php-fpm"]
