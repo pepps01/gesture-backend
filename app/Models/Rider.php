@@ -25,4 +25,9 @@ class Rider extends Model
     {
         return $this->hasMany(RiderFavLocation::class, 'rider_id');
     }
+
+    public function trips()
+    {
+        return $this->hasMany(Trip::class, 'rider_id');
+    }
 }

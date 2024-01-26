@@ -30,40 +30,37 @@ class CueTripController extends Controller
 
     public function myTrips()
     {
-        $rider = Rider::where('user_id', auth()->user()->id)->first();
+        $rider = auth()->user()->profile;
         $trips = Trip::where('rider_id', $rider->id)->orderBy('created_at', 'DESC')->get();
-        $tripResource = TripResource::collection($trips);
-        return ApiResponse::successResponseWithData($tripResource, "All my Trips retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(TripResource::collection($trips), "All my Trips retrieved", Response::HTTP_OK);
     }
 
     public function requestTrip(RequestTripRequest $request, Driver $driver)
     {
-        $rider = Rider::where('user_id', auth()->user()->id)->first();
+        $data = $request->validated();
+
+        $rider = auth()->user()->profile;
         $checkOngoingTrip = Trip::where('rider_id', $rider->id)->where('status', "Ongoing")->exists();
         if ($checkOngoingTrip == true) {
             return ApiResponse::errorResponse("You cannot request another trip when there's still an ongoing trip", Response::HTTP_BAD_REQUEST);
         }
 
-        $data = $request->validated();
         $data['rider_id'] = $rider->id;
         $data['driver_id'] = $driver->id;
         $data['status'] = "Requested";
         $data['request_date_time'] = Carbon::now();
 
-        $trip = Trip::create($data);
+        $trip = $rider->trips()->create($data);
 
         //notify the driver
         newNotification($rider->user_id, $driver->user_id, $trip->id, "Trip", config('constants.trip.request.title'), config('constants.trip.request.message'));
-        // return expo_push_notification("ExponentPushToken[pVq0ZDMI3QHc-49_qNc-m1]", config('constants.trip.request.title'), config('constants.trip.request.message'));
 
-        $tripResource = new TripResource($trip);
-        return ApiResponse::successResponseWithData($tripResource, "New Trip Request has been initiated", Response::HTTP_CREATED);
+        return ApiResponse::successResponseWithData(new TripResource($trip), "New Trip Request has been initiated", Response::HTTP_CREATED);
     }
 
     public function singleTrip(Trip $trip)
     {
-        $tripResource = new TripResource($trip);
-        return ApiResponse::successResponseWithData($tripResource, "Single Trip Retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new TripResource($trip), "Single Trip Retrieved", Response::HTTP_OK);
     }
 
     public function cancelTrip(Trip $trip)
@@ -74,22 +71,18 @@ class CueTripController extends Controller
         $trip->update(['status' => "Canceled", 'canceled_by' => 'rider']);
 
         if ($trip->driver_id != null) {
-            $driver = Driver::find($trip->driver_id);
+            $driver = $trip->driver;
             //notify the driver
             newNotification(auth()->user()->id, $driver->user_id, $trip->id, "Trip", config('constants.trip.rider_cancel.title'), config('constants.trip.rider_cancel.message'));
-            // return expo_push_notification("ExponentPushToken[pVq0ZDMI3QHc-49_qNc-m1]", config('constants.trip.rider_cancel.title'), config('constants.trip.rider_cancel.message'));
         }
-
-        $tripResource = new TripResource($trip);
-        return ApiResponse::successResponseWithData($tripResource, "Trip was canceled successfully", Response::HTTP_ACCEPTED);
+        return ApiResponse::successResponseWithData(new TripResource($trip), "Trip was canceled successfully", Response::HTTP_ACCEPTED);
     }
 
     public function updateDestination(UpdateDestinationRequest $request, Trip $trip)
     {
         $data = $request->validated();
         $trip->update($data);
-        $tripResource = new TripResource($trip);
-        return ApiResponse::successResponseWithData($tripResource, "Drop Off Location has been updated", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new TripResource($trip), "Drop Off Location has been updated", Response::HTTP_OK);
     }
 
     public function payForTrip(Trip $trip, PayTripRequest $request)
@@ -126,8 +119,8 @@ class CueTripController extends Controller
         //assign point value to riders
         $this->assign_point_value($trip_fare);
 
-        $driver = Driver::find($trip['driver_id']);
-        $driverWallet = Wallet::where('user_id', $driver['user_id'])->first();
+        $driver = $trip->driver;
+        $driverWallet = $driver->user->wallet;
         $trip_comm = ($trip_fare * env('TRIP_COMMISSION_PERCENTAGE'));
         $amount_after_comm = $amount - $trip_comm;
         $driverWallet->update([
@@ -143,10 +136,8 @@ class CueTripController extends Controller
 
         //notify the driver
         newNotification(auth()->user()->id, $driver->user_id, $trip->id, "Trip", config('constants.trip.paid.title'), config('constants.trip.paid.message'));
-        // return expo_push_notification("ExponentPushToken[pVq0ZDMI3QHc-49_qNc-m1]", config('constants.trip.paid.title'), config('constants.trip.paid.message'));
 
-        $tripResource = new TripResource($trip);
-        return ApiResponse::successResponseWithData($tripResource, "Payment has been completed Successfully", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new TripResource($trip), "Payment has been completed Successfully", Response::HTTP_OK);
     }
 
     public function deleteTrip(Trip $trip)
@@ -179,15 +170,14 @@ class CueTripController extends Controller
     public function updateDriverForTrip(Request $request, Trip $trip)
     {
         if (isset($request->driver_id)) {
-            $driver = Driver::where('id', $request->driver_id)->first();
+            $driver = Driver::find($request->driver_id);
             abort_if(!$driver, ApiResponse::errorResponse("Driver does not exist", Response::HTTP_NOT_FOUND));
             $driverID = $request->driver_id;
         } else {
             $driverID = null;
         }
         $trip->update(['driver_id' => $driverID]);
-        $tripResource = new TripResource($trip);
-        return ApiResponse::successResponseWithData($tripResource, "Driver was updated successfully", Response::HTTP_CREATED);
+        return ApiResponse::successResponseWithData(new TripResource($trip), "Driver was updated successfully", Response::HTTP_CREATED);
     }
 
 
