@@ -1,9 +1,6 @@
 # Use the official PHP 8.3 image as the base image
 FROM php:8.3-fpm
 
-# Set the working directory inside the container
-WORKDIR /var/www/html
-
 # Install dependencies
 RUN apt-get update && \
     apt-get install -y \
@@ -17,7 +14,11 @@ RUN apt-get update && \
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Install Composer globally
-RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+ENV COMPOSER_ALLOW_SUPERUSER 1
+
+# Set the working directory inside the container
+WORKDIR /var/www/html
 
 # Copy the application files to the container
 COPY . /var/www/html
@@ -41,8 +42,6 @@ RUN php artisan config:clear
 RUN php artisan cache:clear
 RUN php artisan route:clear
 # RUN php artisan db:seed
-
-COPY --chown=www-data:www-data ./storage/oauth-* /var/www/html/storage/
 
 # Start PHP-FPM
 CMD ["php-fpm"]
