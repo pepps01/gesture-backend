@@ -36,7 +36,7 @@ EXPOSE 9000
 
 # Run necessary Laravel commands
 RUN php artisan migrate --force
-# RUN php artisan passport:install
+RUN php artisan passport:install
 RUN php artisan config:clear
 RUN php artisan cache:clear
 RUN php artisan route:clear
