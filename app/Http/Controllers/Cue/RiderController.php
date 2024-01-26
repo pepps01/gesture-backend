@@ -23,8 +23,8 @@ class RiderController extends Controller
 
     public function updateRider(UpdateRiderRequest $request)
     {
-        $user = User::where('id', auth()->user()->id)->first();
-        $rider = Rider::where('user_id', auth()->user()->id)->first();
+        $user = User::find(auth()->user()->id);
+        $rider = $user->profile;
         $data = $request->validated();
 
         if ($request->has('home_location')) {
@@ -42,14 +42,13 @@ class RiderController extends Controller
         $user->update($data);
         $rider->update($data);
 
-        $userResource = new UserResource($user);
-        return ApiResponse::successResponseWithData($userResource, "Update was Successfull", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new UserResource($user), "Update was Successfull", Response::HTTP_OK);
     }
 
     public function favouriteAddress(FavouriteAddressRequest $request)
     {
         $data = $request->validated();
-        $rider = Rider::where('user_id', auth()->user()->id)->first();
+        $rider = auth()->user()->profile;
         $fav_geocode = geocode_api($data['fav_location']);
         $data['fav_lat'] = $fav_geocode['lat'];
         $data['fav_long'] = $fav_geocode['long'];
