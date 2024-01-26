@@ -28,35 +28,32 @@ class UserController extends Controller
     public function getProfile()
     {
         $user = User::find(auth()->user()->id);
-        $userResource = new UserResource($user);
-        return ApiResponse::successResponseWithData($userResource, "User Profile retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new UserResource($user), "User Profile retrieved", Response::HTTP_OK);
     }
 
     //get user's profile by ID
     public function getUserProfile(User $user)
     {
-        $userResource = new UserResource($user);
-        return ApiResponse::successResponseWithData($userResource, "User Profile retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new UserResource($user), "User Profile retrieved", Response::HTTP_OK);
     }
 
     //change user password
     public function changePassword(ChangePasswordRequest $request)
     {
         $data = $request->validated();
-        $user = User::where('id', auth()->user()->id)->first();
+        $user = User::find(auth()->user()->id);
 
         $user->update([
             'password' => Hash::make($data['password'])
         ]);
-        $userResource = new UserResource($user);
-        return ApiResponse::successResponseWithData($userResource, "Password updated successfully", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new UserResource($user), "Password updated successfully", Response::HTTP_OK);
     }
 
     //update user profile
     public function updateProfilePicture(UpdateProfilePictureRequest $request)
     {
         $data = $request->validated();
-        $user = User::where('id', auth()->user()->id)->first();
+        $user = User::find(auth()->user()->id);
 
         if ($request->hasFile('image')) {
             $image = $request->file('image');
@@ -68,8 +65,7 @@ class UserController extends Controller
         }
 
         $user->update($data);
-        $userResource = new UserResource($user);
-        return ApiResponse::successResponseWithData($userResource, "Profile Picture updated successfully", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new UserResource($user), "Profile Picture updated successfully", Response::HTTP_OK);
     }
 
     //update bank info
@@ -84,16 +80,14 @@ class UserController extends Controller
         // $data['account_name'] = $verify['data']['account_name'];
 
         $userBank->update($data);
-        $userResource = new UserResource(auth()->user());
-        return ApiResponse::successResponseWithData($userResource, "Payment info Updated successfully", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new UserResource($userBank->user), "Payment info Updated successfully", Response::HTTP_OK);
     }
 
     //get my cards
     public function allCards()
     {
         $cards = BankCardInfo::where('user_id', auth()->user()->id)->get();
-        $cardResource = BankCardResource::collection($cards);
-        return ApiResponse::successResponseWithData($cardResource, "All cards retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(BankCardResource::collection($cards), "All cards retrieved", Response::HTTP_OK);
     }
 
     //add card details
@@ -107,14 +101,12 @@ class UserController extends Controller
         $data['cvv'] = Hash::make($data['cvv']);
         $data['authorization'] = stripslashes($data['authorization']);
         $new_card = BankCardInfo::create($data);
-        $cardResource = new BankCardResource($new_card);
-        return ApiResponse::successResponseWithData($cardResource, "Card was added successfully", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new BankCardResource($new_card), "Card was added successfully", Response::HTTP_OK);
     }
 
     public function singleCard(BankCardInfo $card)
     {
-        $cardResource = new BankCardResource($card);
-        return ApiResponse::successResponseWithData($cardResource, "Card Details retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new BankCardResource($card), "Card Details retrieved", Response::HTTP_OK);
     }
 
     public function removeCard(BankCardInfo $card)
@@ -127,8 +119,7 @@ class UserController extends Controller
     public function getNotifications()
     {
         $notifications = Notification::where('receiver_user_id', auth()->user()->id)->orderBy('created_at', 'DESC')->get();
-        $notificationResource = NotificationResource::collection($notifications);
-        return ApiResponse::successResponseWithData($notificationResource, "User Notificatinos Retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(NotificationResource::collection($notifications), "User Notificatinos Retrieved", Response::HTTP_OK);
     }
 
     //delete account
