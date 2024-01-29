@@ -44,6 +44,7 @@ RUN php artisan migrate --force
 RUN php artisan config:clear
 RUN php artisan cache:clear
 RUN php artisan route:clear
+RUN php artisan storage:link
 # RUN php artisan db:seed
 
 # Start PHP-FPM
