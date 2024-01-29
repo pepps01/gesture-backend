@@ -27,7 +27,7 @@ COPY . /var/www/html
 RUN composer install --no-progress --no-interaction --ignore-platform-reqs --no-autoloader --no-scripts
 
 # Copy custom php.ini file
-COPY custom-php.ini /usr/local/etc/php/conf.d/99-custom-php.ini
+ADD custom_php.ini /usr/local/etc/php/conf.d/custom_php.ini
 
 # Set the proper permissions
 RUN chown -R www-data:www-data /var/www/html/ \
