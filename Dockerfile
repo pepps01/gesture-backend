@@ -26,9 +26,8 @@ COPY . /var/www/html
 # Install Laravel dependencies
 RUN composer install --no-progress --no-interaction --ignore-platform-reqs --no-autoloader --no-scripts
 
-# Set PHP configuration options
-RUN echo "upload_max_filesize = 30M" >> /usr/local/etc/php/php.ini \
-    && echo "post_max_size = 30M" >> /usr/local/etc/php/php.ini
+# Copy custom php.ini file
+COPY custom-php.ini /usr/local/etc/php/conf.d/99-custom-php.ini
 
 # Set the proper permissions
 RUN chown -R www-data:www-data /var/www/html/ \
