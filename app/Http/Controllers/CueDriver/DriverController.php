@@ -33,23 +33,20 @@ class DriverController extends Controller
         $data = $request->validated();
         if (isset($data['date_of_birth'])) {
             $age = Carbon::now()->diffInYears($data['date_of_birth']);
-            if ($age < 20) {
-                return ApiResponse::errorResponse("Only those that are 20 and above are allowed", Response::HTTP_FORBIDDEN);
-            }
+            abort_if($age < 20, ApiResponse::errorResponse("Only those that are 20 and above are allowed"), Response::HTTP_NOT_FOUND);
         }
-        $user = User::where('id', auth()->user()->id)->first();
-        $driver = Driver::where('user_id', auth()->user()->id)->first();
+        $user = User::find(auth()->user()->id);
+        $driver = $user->profile;
         $user->update($data);
         $driver->update($data);
-        $userResource = new UserResource($user);
-        return ApiResponse::successResponseWithData($userResource, "Updated was Successfull", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new UserResource($user), "Updated was Successfull", Response::HTTP_OK);
     }
 
     public function verifyDriver(VerifyDriverRequest $request)
     {
         $data = $request->validated();
-        $user = User::where('id', auth()->user()->id)->first();
-        $driver = Driver::where('user_id', auth()->user()->id)->first();
+        $user = User::find(auth()->user()->id);
+        $driver = $user->profile;
 
         //verify the driver's license using youverify
         // $verify = verifyDriversLicense($data['drivers_licence_number']);
@@ -70,16 +67,15 @@ class DriverController extends Controller
         }
 
         $driver->update($data);
-        $userResource = new UserResource($user);
-        return ApiResponse::successResponseWithData($userResource, "Verification Completed Successfully", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new UserResource($user), "Verification Completed Successfully", Response::HTTP_OK);
     }
 
     public function addVehicle(CreateVehicleRequest $request)
     {
         $data = $request->validated();
 
-        $user = User::where('id', auth()->user()->id)->first();
-        $driver = Driver::where('user_id', auth()->user()->id)->first();
+        $user = User::find(auth()->user()->id);
+        $driver = $user->profile;
         $data['driver_id'] = $driver->id;
         // $checkVehicle = Vehicle::where('driver_id', $driver->id)->exists();
         // abort_if($checkVehicle, ApiResponse::errorResponse("You have a vehicle registered already", Response::HTTP_CONFLICT));
@@ -99,8 +95,7 @@ class DriverController extends Controller
         $data['status'] = self::get_vehicle_status($data['year']);
 
         Vehicle::create($data);
-        $userResource = new UserResource($user);
-        return ApiResponse::successResponseWithData($userResource, "Vehicle was added successfully", Response::HTTP_CREATED);
+        return ApiResponse::successResponseWithData(new UserResource($user), "Vehicle was added successfully", Response::HTTP_CREATED);
     }
 
     public function editVehicle(UpdateVehicleRequest $request, Vehicle $vehicle)
@@ -122,8 +117,7 @@ class DriverController extends Controller
         $data['status'] = self::get_vehicle_status($data['year']);
 
         $vehicle->update($data);
-        $vehicleResource = new VehicleResource($vehicle);
-        return ApiResponse::successResponseWithData($vehicleResource, "Vehicle Updated Successfully", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new VehicleResource($vehicle), "Vehicle Updated Successfully", Response::HTTP_OK);
     }
 
     public function deleteVehicle(Vehicle $vehicle)
@@ -140,10 +134,8 @@ class DriverController extends Controller
 
     public function goOnline()
     {
-        $driver = Driver::where('user_id', auth()->user()->id)->first();
-        if ($driver->is_online == true) {
-            return ApiResponse::errorResponse("Driver is online already", Response::HTTP_BAD_REQUEST);
-        }
+        $driver = auth()->user()->profile;
+        abort_if($driver->is_online == true, ApiResponse::errorResponse("Driver is online already", Response::HTTP_BAD_REQUEST));
         $driver->update([
             'is_online' => true,
             'came_online_at' => Carbon::now()
@@ -153,10 +145,8 @@ class DriverController extends Controller
 
     public function goOffline()
     {
-        $driver = Driver::where('user_id', auth()->user()->id)->first();
-        if ($driver->is_online == false) {
-            return ApiResponse::errorResponse("Driver is not online", Response::HTTP_BAD_REQUEST);
-        }
+        $driver = auth()->user()->profile;
+        abort_if($driver->is_online == false, ApiResponse::errorResponse("Driver is not online", Response::HTTP_BAD_REQUEST));
         $driver->update([
             'is_online' => false,
             'went_offline_at' => Carbon::now(),
@@ -168,7 +158,7 @@ class DriverController extends Controller
     public function tripEarnings(GetTripEarningsRequest $request)
     {
         $data = $request->validated();
-        $driver = Driver::where('user_id', auth()->user()->id)->first();
+        $driver = auth()->user()->profile;
         $earnings = TripEarning::where('driver_id', $driver->id)->where('status', true)->filter($data)->orderBy('created_at', 'DESC')->get();
         $metadata = [];
         $metadata['netFare'] = $earnings->sum('trip_fare');
@@ -182,8 +172,7 @@ class DriverController extends Controller
 
     public function singleEarning(TripEarning $earning)
     {
-        $earningResouurce = new TripEarningResource($earning);
-        return ApiResponse::successResponseWithData($earningResouurce, "Single Earning Retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new TripEarningResource($earning), "Single Earning Retrieved", Response::HTTP_OK);
     }
 
     public function getDriverReviews(Driver $driver)
@@ -201,8 +190,7 @@ class DriverController extends Controller
             'noOfTwo' => self::count_reviews($driver, 2),
             'noOfOne' => self::count_reviews($driver, 1),
         ];
-        $reviewResource = DriverReviewResource::collection($reviews);
-        return ApiResponse::successResponseWithMetadata($reviewResource, $stats, "Driver Reviews with Statistics", Response::HTTP_OK);
+        return ApiResponse::successResponseWithMetadata(DriverReviewResource::collection($reviews), $stats, "Driver Reviews with Statistics", Response::HTTP_OK);
     }
 
 
