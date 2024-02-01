@@ -28,9 +28,11 @@ class WalletController extends Controller
 
     public function topUpWallet(CreateTopUpRequest $request)
     {
-        $userID = auth()->user()->id;
-        $wallet = Wallet::where('user_id', $userID)->first();
         $data = $request->validated();
+
+        $user = auth()->user();
+        $userID = $user->id;
+        $wallet = $user->wallet;
 
         $this->pay_with_flw($data, "Top-Up Wallet");
         // $this->pay_with_card($data, "Top-Up Wallet");
@@ -38,44 +40,43 @@ class WalletController extends Controller
 
         newNotification($userID, $userID, $wallet->id, 'Wallet', config('constants.wallet.top.title'), config('constants.wallet.top.message'));
 
-        $walletResource = new WalletResource($wallet);
-        return ApiResponse::successResponseWithData($walletResource, "Funds was added successfully", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new WalletResource($wallet), "Funds was added successfully", Response::HTTP_OK);
     }
 
     public function requestWithdrawal(CreateWithdrawRequest $request)
     {
         $data = $request->validated();
-        $userID = auth()->user()->id;
+
+        $user = auth()->user();
+        $userID = $user->id;
+        $wallet = $user->wallet;
+
         $receiver = User::where('application_name', "admin")->first();
-        $wallet = Wallet::where('user_id', $userID)->first();
         if ($wallet['withdrawable_amount'] < $data['amount']) {
             return ApiResponse::errorResponse("Insufficient wallet Balance", Response::HTTP_BAD_REQUEST);
         }
 
         $data['user_id'] = $userID;
-        $data['application_name'] = auth()->user()->application_name;
-        $data['fullname'] = auth()->user()->fullname;
+        $data['application_name'] = $user->application_name;
+        $data['fullname'] = $user->fullname;
         $data['status'] = "Pending";
 
         $withdraw = WithdrawalRequest::create($data);
 
         newNotification($userID, $receiver->id, $wallet->id, 'Wallet', config('constants.wallet.request.title'), config('constants.wallet.request.message'));
 
-        $withdrawResource = new WithdrawalResource($withdraw);
-        return ApiResponse::successResponseWithData($withdrawResource, "Withdrawal Request submitted successfully", Response::HTTP_CREATED);
+        return ApiResponse::successResponseWithData(new WithdrawalResource($withdraw), "Withdrawal Request submitted successfully", Response::HTTP_CREATED);
     }
 
     public function withdrawalRequests()
     {
         $withdraws = WithdrawalRequest::where('user_id', auth()->user()->id)->orderBy('created_at', 'DESC')->get();
-        $withdrawResource = WithdrawalResource::collection($withdraws);
-        return ApiResponse::successResponseWithData($withdrawResource, "Withdrawal Requests retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(WithdrawalResource::collection($withdraws), "Withdrawal Requests retrieved", Response::HTTP_OK);
     }
 
     public function singleWithdrawalRequest(WithdrawalRequest $withdraw)
     {
-        $withdrawResource = new WithdrawalResource($withdraw);
-        return ApiResponse::successResponseWithData($withdrawResource, "Withdrawal Request Detail Retrieved successfully", Response::HTTP_CREATED);
+        return ApiResponse::successResponseWithData(new WithdrawalResource($withdraw), "Withdrawal Request Detail Retrieved successfully", Response::HTTP_CREATED);
     }
 
     public function deleteWithdrawalRequest(WithdrawalRequest $wallet)
@@ -87,14 +88,12 @@ class WalletController extends Controller
     public function myTransactions()
     {
         $transactions = Transaction::where('user_id', auth()->user()->id)->orderBy('created_at', 'DESC')->get();
-        $transactionResource = TransactionResource::collection($transactions);
-        return ApiResponse::successResponseWithData($transactionResource, "All transactions retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(TransactionResource::collection($transactions), "All transactions retrieved", Response::HTTP_OK);
     }
 
     public function singleTransaction(Transaction $transaction)
     {
-        $transactionResource = new TransactionResource($transaction);
-        return ApiResponse::successResponseWithData($transactionResource, "Single transaction retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new TransactionResource($transaction), "Single transaction retrieved", Response::HTTP_OK);
     }
 
     public function deleteTransaction(Transaction $transaction)

@@ -28,23 +28,20 @@ class TripController extends Controller
 
     public function myTrips()
     {
-        $driver = Driver::where('user_id', auth()->user()->id)->first();
+        $driver = auth()->user()->profile;
         $trips = Trip::where('driver_id', $driver->id)->orderBy('created_at', 'DESC')->get();
-        $tripResource = TripResource::collection($trips);
-        return ApiResponse::successResponseWithData($tripResource, "All my Trips retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(TripResource::collection($trips), "All my Trips retrieved", Response::HTTP_OK);
     }
 
     public function singleTrip(Trip $trip)
     {
-        $tripResource = new TripResource($trip);
-        return ApiResponse::successResponseWithData($tripResource, "Single Trip Retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new TripResource($trip), "Single Trip Retrieved", Response::HTTP_OK);
     }
 
     public function acceptTrip(Trip $trip)
     {
         $trip->update(['status' => "Accepted", 'request_acceptance_time' => Carbon::now()]);
-        $tripResource = new TripResource($trip);
-        return ApiResponse::successResponseWithData($tripResource, "Trip request was accepted successfully", Response::HTTP_ACCEPTED);
+        return ApiResponse::successResponseWithData(new TripResource($trip), "Trip request was accepted successfully", Response::HTTP_ACCEPTED);
     }
 
     public function rejectTrip(Trip $trip)
@@ -53,22 +50,19 @@ class TripController extends Controller
             return ApiResponse::errorResponse("Sorry, this Trip cannot be rejected", Response::HTTP_BAD_REQUEST);
         }
         $trip->update(['status' => "Rejected"]);
-        $tripResource = new TripResource($trip);
-        return ApiResponse::successResponseWithData($tripResource, "Trip request was rejected successfully", Response::HTTP_ACCEPTED);
+        return ApiResponse::successResponseWithData(new TripResource($trip), "Trip request was rejected successfully", Response::HTTP_ACCEPTED);
     }
 
     public function cancelTrip(Trip $trip, CancelTripRequest $request)
     {
-        $rider = Rider::find($trip->rider_id);
+        $rider = $trip->rider;
         $data = $request->validated();
         $trip->update(['status' => "Canceled", 'cancel_location' => $data['cancel_location'], 'cancel_date_time' => Carbon::now(), 'canceled_by' => 'driver']);
 
         //notify the driver
         newNotification(auth()->user()->id, $rider->user_id, $trip->id, "Trip", config('constants.trip.driver_cancel.title'), config('constants.trip.driver_cancel.message'));
-        // return expo_push_notification("ExponentPushToken[pVq0ZDMI3QHc-49_qNc-m1]", config('constants.trip.driver_cancel.title'), config('constants.trip.driver_cancel.message'));
 
-        $tripResource = new TripResource($trip);
-        return ApiResponse::successResponseWithData($tripResource, "Trip was canceled successfully", Response::HTTP_ACCEPTED);
+        return ApiResponse::successResponseWithData(new TripResource($trip), "Trip was canceled successfully", Response::HTTP_ACCEPTED);
     }
 
     public function driverArrivedPickup(Trip $trip)
@@ -77,8 +71,7 @@ class TripController extends Controller
             return ApiResponse::errorResponse("Trip has not been accepted", Response::HTTP_BAD_REQUEST);
         }
         $trip->update(['status' => "Arrived", 'driver_arrival_time' => Carbon::now()]);
-        $tripResource = new TripResource($trip);
-        return ApiResponse::successResponseWithData($tripResource, "Driver has arrived at the Pickup", Response::HTTP_ACCEPTED);
+        return ApiResponse::successResponseWithData(new TripResource($trip), "Driver has arrived at the Pickup", Response::HTTP_ACCEPTED);
     }
 
     public function startTrip(Trip $trip, StartTripRequest $request)
@@ -91,8 +84,7 @@ class TripController extends Controller
             return ApiResponse::errorResponse("Sorry, this Trip cannot be started, until driver has arrived", Response::HTTP_BAD_REQUEST);
         }
         $trip->update(['start_time' => Carbon::now(), 'start_trip_location' => $data['start_trip_location'], 'status' => "Ongoing"]);
-        $tripResource = new TripResource($trip);
-        return ApiResponse::successResponseWithData($tripResource, "Trip has Started", Response::HTTP_ACCEPTED);
+        return ApiResponse::successResponseWithData(new TripResource($trip), "Trip has Started", Response::HTTP_ACCEPTED);
     }
 
     public function endTrip(Trip $trip, EndTripRequest $request)
@@ -111,22 +103,20 @@ class TripController extends Controller
         ]);
 
         //update driver's number of rides
-        $driver = Driver::find($trip->driver_id);
+        $driver = $trip->driver;
         $driver->update(['completed_rides' => $driver['completed_rides'] + 1, 'total_distance' => $driver['total_distance'] + $data['total_distance_covered']]);
 
         //reward driver for their performance
         $this->reward_driver_performance($driver, $trip->id);
 
         //update rider's number of rides
-        $rider = Rider::find($trip->rider_id);
+        $rider = $trip->rider;
         $rider->update(['completed_rides' => $rider['completed_rides'] + 1]);
 
         //notify the rider
         newNotification(auth()->user()->id, $rider->user_id, $trip->id, "Trip", config('constants.trip.complete.title'), config('constants.trip.complete.message'));
-        // return expo_push_notification("ExponentPushToken[pVq0ZDMI3QHc-49_qNc-m1]", config('constants.trip.complete.title'), config('constants.trip.complete.message'));
 
-        $tripResource = new TripResource($trip);
-        return ApiResponse::successResponseWithData($tripResource, "Trip has been completed", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new TripResource($trip), "Trip has been completed", Response::HTTP_OK);
     }
 
     public function confirmCashPayment(Trip $trip)
@@ -135,8 +125,7 @@ class TripController extends Controller
             return ApiResponse::errorResponse("Sorry!, Trip must be completed before payment is confirmed", Response::HTTP_BAD_REQUEST);
         }
         $trip->update(['is_paid' => true]);
-        $tripResource = new TripResource($trip);
-        return ApiResponse::successResponseWithData($tripResource, "Cash payment has been confirmed", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new TripResource($trip), "Cash payment has been confirmed", Response::HTTP_OK);
     }
 
     public function reviewRider(User $user, ReviewRiderRequest $request)
@@ -149,8 +138,7 @@ class TripController extends Controller
         $data['reviewer'] = $driver['fullname'];
 
         $review = RiderReview::create($data);
-        $reviewResource = new RiderReviewResource($review);
-        return ApiResponse::successResponseWithData($reviewResource, "Review was sent successfully", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new RiderReviewResource($review), "Review was sent successfully", Response::HTTP_OK);
     }
 
     public function deleteTrip(Trip $trip)

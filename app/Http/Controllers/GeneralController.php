@@ -29,27 +29,23 @@ class GeneralController extends Controller
     public function getAllCountries()
     {
         $countries = Country::all();
-        $countryResource = CountryResource::collection($countries);
-        return ApiResponse::successResponseWithData($countryResource, "All Countries retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(CountryResource::collection($countries), "All Countries retrieved", Response::HTTP_OK);
     }
 
     public function singleCountry(Country $country)
     {
-        $countryResource = new CountryResource($country);
-        return ApiResponse::successResponseWithData($countryResource, "Single Country Retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new CountryResource($country), "Single Country Retrieved", Response::HTTP_OK);
     }
 
     public function getStates(Country $country)
     {
         $states = State::where('country_id', $country->id)->get();
-        $stateResource = StateResource::collection($states);
-        return ApiResponse::successResponseWithData($stateResource, "All States in " . $country->name . " retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(StateResource::collection($states), "All States in " . $country->name . " retrieved", Response::HTTP_OK);
     }
 
     public function singleState(State $state)
     {
-        $stateResource = new StateResource($state);
-        return ApiResponse::successResponseWithData($stateResource, "Single State retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new StateResource($state), "Single State retrieved", Response::HTTP_OK);
     }
 
     public function getAllLgas(State $state)
@@ -61,21 +57,18 @@ class GeneralController extends Controller
 
     public function getSingleLga(Lga $lga)
     {
-        $lgaResource = new LgaResource($lga);
-        return ApiResponse::successResponseWithData($lgaResource, "Single LGA retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new LgaResource($lga), "Single LGA retrieved", Response::HTTP_OK);
     }
 
     public function getBanks()
     {
         $banks = Bank::orderBy('bank_name')->get();
-        $bankResource = AllBankResource::collection($banks);
-        return ApiResponse::successResponseWithData($bankResource, "All Banks retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(AllBankResource::collection($banks), "All Banks retrieved", Response::HTTP_OK);
     }
 
     public function getSingleBank(Bank $bank)
     {
-        $bankResource = new AllBankResource($bank);
-        return ApiResponse::successResponseWithData($bankResource, "Single Bank retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(new AllBankResource($bank), "Single Bank retrieved", Response::HTTP_OK);
     }
 
     public function getCars()
@@ -87,8 +80,7 @@ class GeneralController extends Controller
     public function getTripPricing()
     {
         $pricings = TripPricing::all();
-        $pricingResource = TripPricingResource::collection($pricings);
-        return ApiResponse::successResponseWithData($pricingResource, "Trip pricings Retrieved", Response::HTTP_OK);
+        return ApiResponse::successResponseWithData(TripPricingResource::collection($pricings), "Trip pricings Retrieved", Response::HTTP_OK);
     }
 
     public function getTripLocationPricing(string $status)
