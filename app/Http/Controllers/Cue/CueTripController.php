@@ -176,7 +176,7 @@ class CueTripController extends Controller
         } else {
             $driverID = null;
         }
-        $trip->update(['driver_id' => $driverID]);
+        $trip->update(['driver_id' => $driverID, 'status' => 'Requested']);
         return ApiResponse::successResponseWithData(new TripResource($trip), "Driver was updated successfully", Response::HTTP_CREATED);
     }
 
