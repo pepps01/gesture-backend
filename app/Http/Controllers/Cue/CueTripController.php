@@ -105,11 +105,11 @@ class CueTripController extends Controller
             $this->pay_with_wallet($data, "Payment for Trip");
         }
 
-        if ($data['payment_method'] == "flw") {
+        if ($data['payment_method'] == "paystack") {
             $this->pay_with_paystack($data, "Payment for Trip");
         }
 
-        if ($data['payment_method'] == "paystack") {
+        if ($data['payment_method'] == "flw") {
             $this->pay_with_flw($data, "Payment for Trip");
         }
 
