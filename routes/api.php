@@ -103,6 +103,7 @@ Route::group(['middleware' => ['json.response']], function () {
         Route::post('update-profile-picture', [UserController::class, 'updateProfilePicture']);
         Route::post('update-bank-info', [UserController::class, 'updateBankInfo']);
 
+        //Card Management
         Route::get('card/all', [UserController::class, 'allCards']);
         Route::post('card/store', [UserController::class, 'storeCard']);
         Route::get('card/show/{card}', [UserController::class, 'singleCard']);
