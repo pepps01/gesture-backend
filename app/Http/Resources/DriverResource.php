@@ -23,8 +23,8 @@ class DriverResource extends JsonResource
             'totalDistance' => $this->total_distance,
             'numOfCompletedRides' => $this->completed_rides,
             'driversLicenceNumber' => $this->drivers_licence_number,
-            'driversLicenceFront' => $this->drivers_licence_front ? url('/storage/' . $this->drivers_licence_front) : null,
-            'driversLicenceBack' => $this->drivers_licence_back ? url('/storage/' . $this->drivers_licence_back) : null,
+            'driversLicenceFront' => $this->drivers_licence_front ? $this->drivers_licence_front : null,
+            'driversLicenceBack' => $this->drivers_licence_back ? $this->drivers_licence_back : null,
             'vehicle' => new VehicleResource($this->vehicle),
             'reviews' => DriverReviewResource::collection($this->reviews)
         ];

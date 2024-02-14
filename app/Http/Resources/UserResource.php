@@ -57,7 +57,7 @@ class UserResource extends JsonResource
             'isActive' => boolval($this->is_active),
             'dateJoined' => $this->created_at,
             'applicationName' => $this->application_name,
-            'image' => $image,
+            'image' => $this->image,
             'bank' => new BankResource($this->bank),
             'cards' => BankCardResource::collection($this->cards),
             'profile' => $profile,

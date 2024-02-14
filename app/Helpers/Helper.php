@@ -2,6 +2,7 @@
 
 use App\Models\AdminActivityLog;
 use App\Models\Notification;
+use Aws\S3\S3Client;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
@@ -15,10 +16,11 @@ if (!function_exists('pushFileToStorage')) {
      */
     function pushFileToStorage($image, $folder_name)
     {
-        $name = Str::random(20);
-        $filePath = $folder_name . '/' . $name;
-        Storage::disk('public')->put($filePath, file_get_contents($image));
-        return $filePath;
+        // $name = Str::random(20);
+        // $filePath = $folder_name . '/' . $name;
+        // Storage::disk('public')->put($filePath, file_get_contents($image));
+        // return $filePath;
+        return uploadFileToSpaces($image, $folder_name);
     }
 }
 
@@ -50,10 +52,50 @@ if (!function_exists('pushFileStringToStorage')) {
      */
     function pushFileStringToStorage($file_string, $folder_name)
     {
-        $name = Str::random(20);
-        $filePath = $folder_name . '/' . $name;
-        Storage::disk('public')->put($filePath, $file_string);
-        return $filePath;
+        // $name = Str::random(20);
+        // $filePath = $folder_name . '/' . $name;
+        // Storage::disk('digitalocean')->put($filePath, $file_string);
+        // return $filePath;
+        return uploadStringFileToSpaces($file_string, $folder_name);
+    }
+}
+
+if (!function_exists('uploadStringFileToSpaces')) {
+    function uploadStringFileToSpaces($file_string, $folder_name)
+    {
+        $client = new S3Client([
+            'version' => 'latest',
+            'region'  => env('DIGITALOCEAN_SPACES_REGION'),
+            'endpoint' =>  env('DIGITALOCEAN_SPACES_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'credentials' => [
+                'key'    => env('DIGITALOCEAN_SPACES_KEY'),
+                'secret' => env('DIGITALOCEAN_SPACES_SECRET'),
+            ],
+        ]);
+
+        $type = explode(';', $file_string)[0];
+        $explodeType = explode('/', $type);
+        $file_type = $explodeType[0];
+        $extension = explode('/', $type)[1];
+
+        $file = str_replace($file_type . '/' . $extension . ';base64,', '', $file_string);
+        $file = str_replace(' ', '+', $file);
+        $fileKey = $folder_name . '/' . Str::random(20) . '.' . $extension;
+        $data = base64_decode($file);
+
+        //upload the image to the server base64
+        $result = $client->putObject([
+            'Bucket' => env('DIGITALOCEAN_SPACES_BUCKET'),
+            'Key'    => $fileKey,
+            'Body'   => $data,
+            'ACL'    => 'public-read',
+            'ContentType' => $extension,
+            'ContentEncoding' => 'base64'
+        ]);
+        // Generate the URL for the uploaded file
+        $fileUrl = 'https://' . env('DIGITALOCEAN_SPACES_BUCKET') . '.' . env('DIGITALOCEAN_SPACES_REGION') . '.digitaloceanspaces.com/' . env('DIGITALOCEAN_SPACES_BUCKET') . '/' . $fileKey;
+        return $fileUrl;
     }
 }
 
@@ -118,5 +160,31 @@ if (!function_exists('newNotification')) {
             'title' => $title,
             'message' => $message,
         ]);
+    }
+}
+
+if (!function_exists('uploadFileToSpaces')) {
+    function uploadFileToSpaces($file, $folder_name)
+    {
+        $s3Config = [
+            'version' => 'latest',
+            'region'  => env('DIGITALOCEAN_SPACES_REGION'),
+            'endpoint' => env('DIGITALOCEAN_SPACES_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'credentials' => [
+                'key'    => env('DIGITALOCEAN_SPACES_KEY'),
+                'secret' => env('DIGITALOCEAN_SPACES_SECRET'),
+            ],
+        ];
+        $client = new S3Client($s3Config);
+        $fileKey = $folder_name . '/' . Str::random(20) . '.' . $file->getClientOriginalExtension();
+        $client->putObject([
+            'Bucket' => env('DIGITALOCEAN_SPACES_BUCKET'),
+            'Key'    => $fileKey,
+            'Body'   => file_get_contents($file),
+            'ACL'    => 'public-read',
+        ]);
+        $filePath = 'https://' . env('DIGITALOCEAN_SPACES_BUCKET') . '.' . env('DIGITALOCEAN_SPACES_REGION') . '.digitaloceanspaces.com/' . env('DIGITALOCEAN_SPACES_BUCKET') . '/' . $fileKey;
+        return $filePath;
     }
 }

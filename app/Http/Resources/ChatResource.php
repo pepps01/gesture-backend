@@ -31,12 +31,12 @@ class ChatResource extends JsonResource
                 'sender' => [
                     'userID' => $this->sender->id,
                     'name' => $this->sender->fullname,
-                    'image' => $imageSender
+                    'image' => $this->sender->image
                 ],
                 'receiver' => [
                     'userID' => $this->receiver->id,
                     'name' => $this->receiver->fullname,
-                    'image' => $imageReceiver
+                    'image' => $this->receiver->image
                 ],
                 'messages' => MessageResource::collection($this->messages)
             ]

@@ -17,7 +17,7 @@ class ServiceImageResource extends JsonResource
         $image = url('/storage/' . $this->image);
         return [
             'imageID' => $this->id,
-            'image' => $image,
+            'image' => $this->image,
             'isPrimary' => boolval($this->is_primary)
         ];
     }

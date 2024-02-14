@@ -28,9 +28,9 @@ class MerchantResource extends JsonResource
         if ($this->merchant_type == "business") {
             $info = [
                 'cacNumber' => $this->cac_number,
-                'cacDocument' => $cac_document,
+                'cacDocument' => $this->cac_document,
                 'identityType' => $this->identity_type,
-                'identityDocument' => $identity_document,
+                'identityDocument' => $this->identity_document,
             ];
         } elseif ($this->merchant_type == "personal") {
             $info = [
