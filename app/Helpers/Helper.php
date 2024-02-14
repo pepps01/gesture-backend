@@ -138,7 +138,7 @@ if (!function_exists('uploadFileToSpaces')) {
             ],
         ];
         $client = new S3Client($s3Config);
-        $fileKey = $folder_name . '/' . Str::random(20) . '.' . $file->getClientOriginalExtension();
+        $fileKey = 'testing/' . $folder_name . '/' . Str::random(20) . '.' . $file->getClientOriginalExtension();
         $client->putObject([
             'Bucket' => env('DIGITALOCEAN_SPACES_BUCKET'),
             'Key'    => $fileKey,
@@ -171,7 +171,7 @@ if (!function_exists('uploadStringFileToSpaces')) {
 
         $file = str_replace($file_type . '/' . $extension . ';base64,', '', $file_string);
         $file = str_replace(' ', '+', $file);
-        $fileKey = $folder_name . '/' . Str::random(20) . '.' . $extension;
+        $fileKey = 'testing/' . $folder_name . '/' . Str::random(20) . '.' . $extension;
         $data = base64_decode($file);
 
         //upload the image to the server base64
