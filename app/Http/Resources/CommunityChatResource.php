@@ -22,7 +22,7 @@ class CommunityChatResource extends JsonResource
         return [
             'postID' => $this->id,
             'message' => $this->message,
-            'image' => $image,
+            'image' => $this->image,
             'application' => $this->application_name,
             'likes' => $this->likes,
             'dislikes' => $this->dislikes,

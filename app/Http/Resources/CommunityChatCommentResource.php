@@ -14,8 +14,8 @@ class CommunityChatCommentResource extends JsonResource
      */
     public function toArray($request)
     {
-        $userImage = ($this->user && $this->user->image) ? url('/storage/' . $this->user->image) : null;
-        $image = ($this->image) ? url('/storage/' . $this->image) : null;
+        $userImage = ($this->user && $this->user->image) ? $this->user->image : null;
+        $image = ($this->image) ? $this->image : null;
         return [
             'commentID' => $this->id,
             'postID' => $this->post_id,

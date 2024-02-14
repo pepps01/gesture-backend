@@ -23,9 +23,9 @@ class VehicleResource extends JsonResource
             'status' => $this->status,
             'color' => $this->color,
             'plate_number' => $this->plate_number,
-            'car_interior_photo' => $this->car_interior_photo ? url('/storage/' . $this->car_interior_photo) : null,
-            'car_exterior_photo' => $this->car_exterior_photo ? url('/storage/' . $this->car_exterior_photo) : null,
-            'plate_number_on_car_photo' => $this->plate_number_on_car_photo ? url('/storage/' . $this->plate_number_on_car_photo) : null
+            'car_interior_photo' => $this->car_interior_photo ? $this->car_interior_photo : null,
+            'car_exterior_photo' => $this->car_exterior_photo ? $this->car_exterior_photo : null,
+            'plate_number_on_car_photo' => $this->plate_number_on_car_photo ? $this->plate_number_on_car_photo : null
         ];
     }
 }
