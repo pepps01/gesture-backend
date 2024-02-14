@@ -58,12 +58,10 @@ class DriverController extends Controller
         // }
 
         if ($request->has('drivers_licence_front')) {
-            $imageString = base64_decode($data['drivers_licence_front']);
-            $data['drivers_licence_front'] = pushFileStringToStorage($imageString, 'drivers_licence_front');
+            $data['drivers_licence_front'] = pushFileStringToStorage($data['drivers_licence_front'], 'drivers_licence_front');
         }
         if ($request->has('drivers_licence_back')) {
-            $imageString = base64_decode($data['drivers_licence_back']);
-            $data['drivers_licence_back'] = pushFileStringToStorage($imageString, 'drivers_licence_back');
+            $data['drivers_licence_back'] = pushFileStringToStorage($data['drivers_licence_back'], 'drivers_licence_back');
         }
 
         $driver->update($data);
@@ -80,16 +78,13 @@ class DriverController extends Controller
         // $checkVehicle = Vehicle::where('driver_id', $driver->id)->exists();
         // abort_if($checkVehicle, ApiResponse::errorResponse("You have a vehicle registered already", Response::HTTP_CONFLICT));
 
-        $plateNumberString = base64_decode($data['plate_number_on_car_photo']);
-        $data['plate_number_on_car_photo'] = pushFileStringToStorage($plateNumberString, 'plate_number_on_car_photo');
+        $data['plate_number_on_car_photo'] = pushFileStringToStorage($data['plate_number_on_car_photo'], 'plate_number_on_car_photo');
 
         if ($request->has('car_interior_photo')) {
-            $imageString = base64_decode($data['car_interior_photo']);
-            $data['car_interior_photo'] = pushFileStringToStorage($imageString, 'car_interior_photo');
+            $data['car_interior_photo'] = pushFileStringToStorage($data['car_interior_photo'], 'car_interior_photo');
         }
         if ($request->has('car_exterior_photo')) {
-            $imageString = base64_decode($data['car_exterior_photo']);
-            $data['car_exterior_photo'] = pushFileStringToStorage($imageString, 'car_exterior_photo');
+            $data['car_exterior_photo'] = pushFileStringToStorage($data['car_exterior_photo'], 'car_exterior_photo');
         }
 
         $data['status'] = self::get_vehicle_status($data['year']);
@@ -102,16 +97,13 @@ class DriverController extends Controller
     {
         $data = $request->validated();
         if ($request->has('plate_number_on_car_photo')) {
-            $plateNumberString = base64_decode($data['plate_number_on_car_photo']);
-            $data['plate_number_on_car_photo'] = pushFileStringToStorage($plateNumberString, 'plate_number_on_car_photo');
+            $data['plate_number_on_car_photo'] = pushFileStringToStorage($data['plate_number_on_car_photo'], 'plate_number_on_car_photo');
         }
         if ($request->has('car_interior_photo')) {
-            $imageString = base64_decode($data['car_interior_photo']);
-            $data['car_interior_photo'] = pushFileStringToStorage($imageString, 'car_interior_photo');
+            $data['car_interior_photo'] = pushFileStringToStorage($data['car_interior_photo'], 'car_interior_photo');
         }
         if ($request->has('car_exterior_photo')) {
-            $imageString = base64_decode($data['car_exterior_photo']);
-            $data['car_exterior_photo'] = pushFileStringToStorage($imageString, 'car_exterior_photo');
+            $data['car_exterior_photo'] = pushFileStringToStorage($data['car_exterior_photo'], 'car_exterior_photo');
         }
 
         $data['status'] = self::get_vehicle_status($data['year']);

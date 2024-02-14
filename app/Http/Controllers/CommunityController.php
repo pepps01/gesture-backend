@@ -52,8 +52,7 @@ class CommunityController extends Controller
         $data['application_name'] = auth()->user()->application_name;
 
         if ($request->has('image')) {
-            $imageString = base64_decode($data['image']);
-            $data['image'] = pushFileStringToStorage($imageString, 'community');
+            $data['image'] = pushFileStringToStorage($data['image'], 'community');
         }
 
         $post = CommunityChat::create($data);
@@ -171,8 +170,7 @@ class CommunityController extends Controller
         $data['user_id'] = auth()->user()->id;
 
         if ($request->has('image')) {
-            $imageString = base64_decode($data['image']);
-            $data['image'] = pushFileStringToStorage($imageString, 'community');
+            $data['image'] = pushFileStringToStorage($data['image'], 'community');
         }
         $comment = CommunityChatComment::create($data);
 

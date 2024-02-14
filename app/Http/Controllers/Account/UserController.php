@@ -60,7 +60,6 @@ class UserController extends Controller
             $data['image'] = pushFileToStorage($image, 'profile');
         }
         if ($request->has('image_encoded')) {
-            // $imageString = base64_decode($data['image_encoded']);
             $data['image'] = pushFileStringToStorage($data['image_encoded'], 'profile');
         }
 
