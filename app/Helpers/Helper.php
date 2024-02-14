@@ -60,45 +60,6 @@ if (!function_exists('pushFileStringToStorage')) {
     }
 }
 
-if (!function_exists('uploadStringFileToSpaces')) {
-    function uploadStringFileToSpaces($file_string, $folder_name)
-    {
-        $client = new S3Client([
-            'version' => 'latest',
-            'region'  => env('DIGITALOCEAN_SPACES_REGION'),
-            'endpoint' =>  env('DIGITALOCEAN_SPACES_ENDPOINT'),
-            'use_path_style_endpoint' => true,
-            'credentials' => [
-                'key'    => env('DIGITALOCEAN_SPACES_KEY'),
-                'secret' => env('DIGITALOCEAN_SPACES_SECRET'),
-            ],
-        ]);
-
-        $type = explode(';', $file_string)[0];
-        $explodeType = explode('/', $type);
-        $file_type = $explodeType[0];
-        $extension = explode('/', $type)[1];
-
-        $file = str_replace($file_type . '/' . $extension . ';base64,', '', $file_string);
-        $file = str_replace(' ', '+', $file);
-        $fileKey = $folder_name . '/' . Str::random(20) . '.' . $extension;
-        $data = base64_decode($file);
-
-        //upload the image to the server base64
-        $result = $client->putObject([
-            'Bucket' => env('DIGITALOCEAN_SPACES_BUCKET'),
-            'Key'    => $fileKey,
-            'Body'   => $data,
-            'ACL'    => 'public-read',
-            'ContentType' => $extension,
-            'ContentEncoding' => 'base64'
-        ]);
-        // Generate the URL for the uploaded file
-        $fileUrl = 'https://' . env('DIGITALOCEAN_SPACES_BUCKET') . '.' . env('DIGITALOCEAN_SPACES_REGION') . '.digitaloceanspaces.com/' . env('DIGITALOCEAN_SPACES_BUCKET') . '/' . $fileKey;
-        return $fileUrl;
-    }
-}
-
 if (!function_exists('uniqueRandomChar')) {
     /**
      * @param  string table
@@ -186,5 +147,44 @@ if (!function_exists('uploadFileToSpaces')) {
         ]);
         $filePath = 'https://' . env('DIGITALOCEAN_SPACES_BUCKET') . '.' . env('DIGITALOCEAN_SPACES_REGION') . '.digitaloceanspaces.com/' . env('DIGITALOCEAN_SPACES_BUCKET') . '/' . $fileKey;
         return $filePath;
+    }
+}
+
+if (!function_exists('uploadStringFileToSpaces')) {
+    function uploadStringFileToSpaces($file_string, $folder_name)
+    {
+        $client = new S3Client([
+            'version' => 'latest',
+            'region'  => env('DIGITALOCEAN_SPACES_REGION'),
+            'endpoint' =>  env('DIGITALOCEAN_SPACES_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'credentials' => [
+                'key'    => env('DIGITALOCEAN_SPACES_KEY'),
+                'secret' => env('DIGITALOCEAN_SPACES_SECRET'),
+            ],
+        ]);
+
+        $type = explode(';', $file_string)[0];
+        $explodeType = explode('/', $type);
+        $file_type = $explodeType[0];
+        $extension = explode('/', $type)[1];
+
+        $file = str_replace($file_type . '/' . $extension . ';base64,', '', $file_string);
+        $file = str_replace(' ', '+', $file);
+        $fileKey = $folder_name . '/' . Str::random(20) . '.' . $extension;
+        $data = base64_decode($file);
+
+        //upload the image to the server base64
+        $result = $client->putObject([
+            'Bucket' => env('DIGITALOCEAN_SPACES_BUCKET'),
+            'Key'    => $fileKey,
+            'Body'   => $data,
+            'ACL'    => 'public-read',
+            'ContentType' => $extension,
+            'ContentEncoding' => 'base64'
+        ]);
+        // Generate the URL for the uploaded file
+        $fileUrl = 'https://' . env('DIGITALOCEAN_SPACES_BUCKET') . '.' . env('DIGITALOCEAN_SPACES_REGION') . '.digitaloceanspaces.com/' . env('DIGITALOCEAN_SPACES_BUCKET') . '/' . $fileKey;
+        return $fileUrl;
     }
 }
