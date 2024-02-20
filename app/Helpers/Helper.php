@@ -37,8 +37,7 @@ if (!function_exists('pushFileStringToStorage')) {
     {
         $name = Str::random(20);
         $filePath = $folder_name . '/' . $name;
-        $explodeComma = explode(',', $file_string);
-        $file_contents = base64_decode($explodeComma[1], true);
+        $file_contents = base64_decode($file_string, true);
         $imagePath = 'https://' . config('services.aws.bucket') . '.s3.' . config('services.aws.region') . '.amazonaws.com/' . $filePath;
         Storage::disk('s3')->put($filePath, $file_contents);
         return $imagePath;
