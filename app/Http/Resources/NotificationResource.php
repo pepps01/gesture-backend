@@ -21,6 +21,7 @@ class NotificationResource extends JsonResource
             'title' => $this->title,
             'message' => $this->message,
             'isRead' => boolval($this->is_read),
+            'action' => $this->action,
             'date' => $this->created_at
         ];
     }
