@@ -247,7 +247,7 @@ if (!function_exists('firebase_push_notification')) {
             $response = Http::acceptJson()
                 ->withHeaders([
                     'Content-Type' => 'application/json',
-                    'Authorization' => "key= " . env('FCM_SECRET_KEY'),
+                    'Authorization' => "key= " . config('constants.fcm_secret'),
                 ])
                 ->post('https://fcm.googleapis.com/fcm/send', $postData);
 

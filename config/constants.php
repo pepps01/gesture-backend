@@ -83,5 +83,6 @@ return [
             'title' => "Trip Completed",
             'message' => "Congratulations, you have arrived at your destination"
         ]
-    ]
+    ],
+    'fcm_secret' => env('FCM_SECRET_KEY', 'AAAADO8205k:APA91bHuKK9_j4tN3UM5KhnXlqijdSw2UI1Q-gM9B3Or9rhAKbLTYRVQCEq0rylJntRxcXx4_a3gFHDuiFcyuC1ZGCC-z9QdVW4TcUo_vwN5fH0PEz6HjJpJaKkTfNRD334_VN7KbY3o')
 ];

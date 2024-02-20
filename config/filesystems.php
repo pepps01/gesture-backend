@@ -39,17 +39,17 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'/storage',
+            'url' => env('APP_URL') . '/storage',
             'visibility' => 'public',
             'throw' => false,
         ],
 
         's3' => [
             'driver' => 's3',
-            'key' => env('AWS_ACCESS_KEY_ID'),
-            'secret' => env('AWS_SECRET_ACCESS_KEY'),
-            'region' => env('AWS_DEFAULT_REGION'),
-            'bucket' => env('AWS_BUCKET'),
+            'key' => env('AWS_ACCESS_KEY_ID', 'AKIASROXV547VT43EYUE'),
+            'secret' => env('AWS_SECRET_ACCESS_KEY', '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'),
+            'region' => env('AWS_DEFAULT_REGION', 'eu-west-2'),
+            'bucket' => env('AWS_BUCKET', 'digitprod-bucket'),
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),

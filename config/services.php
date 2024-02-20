@@ -41,9 +41,9 @@ return [
         'redirect' => env('FACEBOOK_REDIRECT_URL'),
     ],
     'aws' => [
-        'bucket' => env('AWS_BUCKET'),
-        'region' => env('AWS_DEFAULT_REGION'),
-        'key' => env('AWS_ACCESS_KEY_ID'),
-        'secret' => env('AWS_SECRET_ACCESS_KEY')
+        'bucket' => env('AWS_BUCKET', 'digitprod-bucket'),
+        'region' => env('AWS_DEFAULT_REGION', 'eu-west-2'),
+        'key' => env('AWS_ACCESS_KEY_ID', 'AKIASROXV547VT43EYUE'),
+        'secret' => env('AWS_SECRET_ACCESS_KEY', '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')
     ]
 ];
