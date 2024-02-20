@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignUuid('post_id');
             $table->foreignUuid('user_id');
             $table->longText('message')->nullable();
-            $table->string('image')->nullable();
+            $table->longText('image')->nullable();
             $table->timestamps();
         });
     }

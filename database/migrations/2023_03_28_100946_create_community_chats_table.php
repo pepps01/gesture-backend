@@ -17,7 +17,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('user_id')->nullable();
             $table->longText('message')->nullable();
-            $table->string('image')->nullable();
+            $table->longText('image')->nullable();
             $table->enum('application_name', ['flip', 'cue', 'cueDriver', 'admin'])->nullable();
             $table->bigInteger('likes')->default(0);
             $table->bigInteger('dislikes')->default(0);
