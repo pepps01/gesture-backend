@@ -97,7 +97,7 @@ if (!function_exists('newNotification')) {
      * @param  string $status
      * @return \App\Models\Notification
      */
-    function newNotification($sender_user_id, $receiver_user_id, $model_id, $model, $title, $message, $sendPush = false)
+    function newNotification($sender_user_id, $receiver_user_id, $model_id, $model, $title, $message, $sendPush = false, $action = null)
     {
         $notification = Notification::create([
             'sender_user_id' => $sender_user_id,
@@ -106,6 +106,7 @@ if (!function_exists('newNotification')) {
             'model_id' => $model_id,
             'title' => $title,
             'message' => $message,
+            'action' => $action
         ]);
         if ($sendPush == true) {
             $data = [
