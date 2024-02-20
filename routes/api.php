@@ -87,6 +87,8 @@ Route::group(['middleware' => ['json.response']], function () {
     Route::get('banks', [GeneralController::class, 'getBanks']);
     Route::get('single-bank/{bank}', [GeneralController::class, 'getSingleBank']);
     Route::get('cars', [GeneralController::class, 'getCars']);
+    Route::get('manufacturers', [GeneralController::class, 'getManufacturers']);
+    Route::get('models', [GeneralController::class, 'getModels']);
     Route::get('driver/driver-reviews/{driver}', [DriverController::class, 'getDriverReviews']);
     Route::get('rider/rider-reviews/{rider}', [RiderController::class, 'getRiderReviews']);
     Route::get('trip-pricing', [GeneralController::class, 'getTripPricing']);
