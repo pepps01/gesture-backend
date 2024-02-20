@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\BankCardInfo;
+use App\Models\UserDeviceToken;
 use Illuminate\Support\Facades\Http;
 use App\Traits\ApiResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -231,14 +232,17 @@ if (!function_exists('firebase_push_notification')) {
      * @param  string $token
      * @param  object $data
      */
-    function firebase_push_notification($token, $data)
+    function firebase_push_notification($userId, $data)
     {
+        $getDeviceToken = UserDeviceToken::where('user_id', $userId)->orderBy('created_at', 'DESC')->first();
         try {
+            $token = $getDeviceToken['device_token'];
             $postData = [];
             $postData['to'] = $token;
             $postData['notification']['body'] = $data['body'];
             $postData['notification']['title'] = $data['title'];
-            $postData['notification']['subtitle'] = $data['subtitle'];
+            $postData['notification']['subtitle'] = $data['subtitle'] ?? null;
+            $postData['data'] = $data['optional'] ?? null;
 
             $response = Http::acceptJson()
                 ->withHeaders([

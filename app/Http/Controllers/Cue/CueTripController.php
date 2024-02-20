@@ -53,7 +53,7 @@ class CueTripController extends Controller
         $trip = $rider->trips()->create($data);
 
         //notify the driver
-        newNotification($rider->user_id, $driver->user_id, $trip->id, "Trip", config('constants.trip.request.title'), config('constants.trip.request.message'));
+        newNotification($rider->user_id, $driver->user_id, $trip->id, "Trip", config('constants.trip.request.title'), config('constants.trip.request.message'), true);
 
         return ApiResponse::successResponseWithData(new TripResource($trip), "New Trip Request has been initiated", Response::HTTP_CREATED);
     }

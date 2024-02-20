@@ -98,9 +98,9 @@ if (!function_exists('newNotification')) {
      * @param  string $status
      * @return \App\Models\Notification
      */
-    function newNotification($sender_user_id, $receiver_user_id, $model_id, $model, $title, $message)
+    function newNotification($sender_user_id, $receiver_user_id, $model_id, $model, $title, $message, $sendPush = false)
     {
-        Notification::create([
+        $notification = Notification::create([
             'sender_user_id' => $sender_user_id,
             'receiver_user_id' => $receiver_user_id,
             'model' => $model,
@@ -108,6 +108,15 @@ if (!function_exists('newNotification')) {
             'title' => $title,
             'message' => $message,
         ]);
+        if ($sendPush == true) {
+            $data = [
+                'body' => $message,
+                'title' => $title,
+                'subtitle' => null,
+                'optional' => $notification
+            ];
+            firebase_push_notification($receiver_user_id, $data);
+        }
     }
 }
 
