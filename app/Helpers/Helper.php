@@ -16,30 +16,13 @@ if (!function_exists('pushFileToStorage')) {
      */
     function pushFileToStorage($image, $folder_name)
     {
-        // $name = Str::random(20);
-        // $filePath = $folder_name . '/' . $name;
-        // Storage::disk('public')->put($filePath, file_get_contents($image));
-        // return $filePath;
-        return uploadFileToSpaces($image, $folder_name);
-    }
-}
-
-if (!function_exists('pushFileToS3')) {
-    /**
-     * this function helps to upload files into aws s3 bucket
-     * @param  string $image
-     * @param  string $foldername: the desired folder for which the image is to be stored in the s3 bucket
-     * @return string the image path or url
-     */
-    function pushFileToS3($image, $folder_name)
-    {
         $name = Str::random(20);
         $filePath = $folder_name . '/' . $name;
-        $awsBucket = config('services.aws.bucket');
-        $awsDefaultRegion = config('services.aws.default_region');
-        $imagePath = 'https://' . ($awsBucket) . '.s3.' . ($awsDefaultRegion) . '.amazonaws.com/' . $filePath;
-        Storage::disk('s3')->put($filePath, file_get_contents($image), 'public');
+        $imagePath = 'https://' . config('services.aws.bucket') . '.s3.' . config('services.aws.region') . '.amazonaws.com/' . $filePath;
+        Storage::disk('s3')->put($filePath, file_get_contents($image));
         return $imagePath;
+        // Storage::disk('public')->put($filePath, file_get_contents($image));
+        // return $filePath;
     }
 }
 
@@ -52,11 +35,15 @@ if (!function_exists('pushFileStringToStorage')) {
      */
     function pushFileStringToStorage($file_string, $folder_name)
     {
-        // $name = Str::random(20);
-        // $filePath = $folder_name . '/' . $name;
-        // Storage::disk('digitalocean')->put($filePath, $file_string);
+        $name = Str::random(20);
+        $filePath = $folder_name . '/' . $name;
+        $explodeComma = explode(',', $file_string);
+        $file_contents = base64_decode($explodeComma[1], true);
+        $imagePath = 'https://' . config('services.aws.bucket') . '.s3.' . config('services.aws.region') . '.amazonaws.com/' . $filePath;
+        Storage::disk('s3')->put($filePath, $file_contents);
+        return $imagePath;
+        // Storage::disk('public')->put($filePath, $file_string);
         // return $filePath;
-        return uploadStringFileToSpaces($file_string, $folder_name);
     }
 }
 
