@@ -77,6 +77,18 @@ class GeneralController extends Controller
         return ApiResponse::successResponseWithData(CarResource::collection($cars), "All Cars Retrieved", Response::HTTP_OK);
     }
 
+    public function getManufacturers()
+    {
+        $manufacturers = CarListing::orderBy('manufacturer', 'ASC')->pluck('manufacturer')->unique()->toArray();
+        return ApiResponse::successResponseWithData(array_values($manufacturers), "All Manufacturers", Response::HTTP_OK);
+    }
+
+    public function getModels(Request $request)
+    {
+        $cars = CarListing::where('manufacturer', $request->manufacturer)->orderBy('model', 'ASC')->get();
+        return ApiResponse::successResponseWithData(CarResource::collection($cars), "Cars Retrieved", Response::HTTP_OK);
+    }
+
     public function getTripPricing()
     {
         $pricings = TripPricing::all();
