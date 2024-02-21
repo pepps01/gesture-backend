@@ -185,6 +185,11 @@ return [
         Illuminate\View\ViewServiceProvider::class,
 
         /*
+         * Log viewer provider
+        */
+        Rap2hpoutre\LaravelLogViewer\LaravelLogViewerServiceProvider::class,
+
+        /*
          * Package Service Providers...
          */
         EloquentFilter\ServiceProvider::class,
