@@ -121,6 +121,16 @@ class UserController extends Controller
         return ApiResponse::successResponseWithData(NotificationResource::collection($notifications), "User Notificatinos Retrieved", Response::HTTP_OK);
     }
 
+    //toggle notification
+    public function toggleNotification($status)
+    {
+        $user = User::find(auth()->user()->id);
+        $user->update([
+            'is_notify' => $status == "true" ? 1 : 0
+        ]);
+        return ApiResponse::successResponse("Successfull", Response::HTTP_OK);
+    }
+
     //delete account
     public function deleteAccount()
     {
