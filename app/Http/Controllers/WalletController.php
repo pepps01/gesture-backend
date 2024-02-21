@@ -38,7 +38,7 @@ class WalletController extends Controller
         // $this->pay_with_card($data, "Top-Up Wallet");
         $wallet->update(['withdrawable_amount' => $wallet['withdrawable_amount'] + $data['amount']]);
 
-        newNotification($userID, $userID, $wallet->id, 'Wallet', config('constants.wallet.top.title'), config('constants.wallet.top.message'));
+        newNotification($userID, $userID, $wallet->id, 'Wallet', config('constants.wallet.top.title'), config('constants.wallet.top.message'), true);
 
         return ApiResponse::successResponseWithData(new WalletResource($wallet), "Funds was added successfully", Response::HTTP_OK);
     }
@@ -63,7 +63,7 @@ class WalletController extends Controller
 
         $withdraw = WithdrawalRequest::create($data);
 
-        newNotification($userID, $receiver->id, $wallet->id, 'Wallet', config('constants.wallet.request.title'), config('constants.wallet.request.message'));
+        newNotification($userID, $receiver->id, $wallet->id, 'Wallet', config('constants.wallet.request.title'), config('constants.wallet.request.message'), true);
 
         return ApiResponse::successResponseWithData(new WithdrawalResource($withdraw), "Withdrawal Request submitted successfully", Response::HTTP_CREATED);
     }

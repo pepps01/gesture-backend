@@ -55,6 +55,7 @@ class UserResource extends JsonResource
             'myRefCode' => $this->ref_code,
             'dateOfBirth' => $this->date_of_birth,
             'isActive' => boolval($this->is_active),
+            'isNotify' => boolval($this->is_notify),
             'dateJoined' => $this->created_at,
             'applicationName' => $this->application_name,
             'image' => $this->image,
