@@ -253,7 +253,7 @@ if (!function_exists('firebase_push_notification')) {
 
             $decodeRes = json_decode($response, true);
             if ($decodeRes['failure'] == 1 && $decodeRes['success'] == 0) {
-                logger()->error("Firebase Push Notification Failed for token: $token");
+                logger()->error($decodeRes['results']);
             }
             return $decodeRes;
         } catch (Exception $e) {

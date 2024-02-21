@@ -19,6 +19,7 @@
         "laravel/tinker": "^2.7",
         "league/flysystem-aws-s3-v3": "^3.24",
         "pusher/pusher-php-server": "^7.2",
+        "rap2hpoutre/laravel-log-viewer": "^2.3",
         "toin0u/geocoder-laravel": "^4.6",
         "tucker-eric/eloquentfilter": "^3.2",
         "willywes/agora-sdk-php": "^0.1.3"

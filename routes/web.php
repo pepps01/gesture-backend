@@ -24,6 +24,7 @@ Route::get('/', function () {
 });
 
 Route::get('/info', function () {
-   phpinfo();
+    phpinfo();
 });
 
+Route::get('logs', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index']);
