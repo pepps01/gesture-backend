@@ -112,6 +112,7 @@ Route::group(['middleware' => ['json.response']], function () {
         Route::delete('card/remove/{card}', [UserController::class, 'removeCard']);
 
         Route::get('notifications', [UserController::class, 'getNotifications']);
+        Route::post('toggle-notification/{status}', [UserController::class, 'toggleNotification']);
         Route::delete('delete', [UserController::class, 'deleteAccount']);
 
         // Wallet Management
