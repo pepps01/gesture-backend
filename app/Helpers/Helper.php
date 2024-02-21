@@ -2,6 +2,7 @@
 
 use App\Models\AdminActivityLog;
 use App\Models\Notification;
+use App\Models\User;
 use Aws\S3\S3Client;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -99,6 +100,7 @@ if (!function_exists('newNotification')) {
      */
     function newNotification($sender_user_id, $receiver_user_id, $model_id, $model, $title, $message, $sendPush = false, $action = null)
     {
+        $user = User::find($receiver_user_id);
         $notification = Notification::create([
             'sender_user_id' => $sender_user_id,
             'receiver_user_id' => $receiver_user_id,
@@ -108,7 +110,7 @@ if (!function_exists('newNotification')) {
             'message' => $message,
             'action' => $action
         ]);
-        if ($sendPush == true) {
+        if ($sendPush == true && $user->is_notify == true) {
             $data = [
                 'body' => $message,
                 'title' => $title,

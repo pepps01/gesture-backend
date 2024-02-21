@@ -41,6 +41,10 @@ class TripController extends Controller
     public function acceptTrip(Trip $trip)
     {
         $trip->update(['status' => "Accepted", 'request_acceptance_time' => Carbon::now()]);
+
+        $rider = $trip->rider;
+        newNotification(auth()->user()->id, $rider->user_id, $trip->id, "Trip", config('constants.trip.driver_accepted.title'), config('constants.trip.driver_accepted.message'), true);
+
         return ApiResponse::successResponseWithData(new TripResource($trip), "Trip request was accepted successfully", Response::HTTP_ACCEPTED);
     }
 
@@ -55,12 +59,11 @@ class TripController extends Controller
 
     public function cancelTrip(Trip $trip, CancelTripRequest $request)
     {
-        $rider = $trip->rider;
         $data = $request->validated();
         $trip->update(['status' => "Canceled", 'cancel_location' => $data['cancel_location'], 'cancel_date_time' => Carbon::now(), 'canceled_by' => 'driver']);
 
-        //notify the driver
-        newNotification(auth()->user()->id, $rider->user_id, $trip->id, "Trip", config('constants.trip.driver_cancel.title'), config('constants.trip.driver_cancel.message'));
+        $rider = $trip->rider;
+        newNotification(auth()->user()->id, $rider->user_id, $trip->id, "Trip", config('constants.trip.driver_cancel.title'), config('constants.trip.driver_cancel.message'), true);
 
         return ApiResponse::successResponseWithData(new TripResource($trip), "Trip was canceled successfully", Response::HTTP_ACCEPTED);
     }
@@ -71,6 +74,10 @@ class TripController extends Controller
             return ApiResponse::errorResponse("Trip has not been accepted", Response::HTTP_BAD_REQUEST);
         }
         $trip->update(['status' => "Arrived", 'driver_arrival_time' => Carbon::now()]);
+
+        $rider = $trip->rider;
+        newNotification(auth()->user()->id, $rider->user_id, $trip->id, "Trip", config('constants.trip.driver_arrived.title'), config('constants.trip.driver_arrived.message'), true);
+
         return ApiResponse::successResponseWithData(new TripResource($trip), "Driver has arrived at the Pickup", Response::HTTP_ACCEPTED);
     }
 
@@ -114,7 +121,7 @@ class TripController extends Controller
         $rider->update(['completed_rides' => $rider['completed_rides'] + 1]);
 
         //notify the rider
-        newNotification(auth()->user()->id, $rider->user_id, $trip->id, "Trip", config('constants.trip.complete.title'), config('constants.trip.complete.message'));
+        newNotification(auth()->user()->id, $rider->user_id, $trip->id, "Trip", config('constants.trip.complete.title'), config('constants.trip.complete.message'), true);
 
         return ApiResponse::successResponseWithData(new TripResource($trip), "Trip has been completed", Response::HTTP_OK);
     }
@@ -160,7 +167,7 @@ class TripController extends Controller
             ]);
 
             //notify driver in app
-            newNotification(auth()->user()->id, $driver->user_id, $tripID, "Trip", config('constants.wallet.performance.title'), config('constants.wallet.performance.message'));
+            newNotification(auth()->user()->id, $driver->user_id, $tripID, "Trip", config('constants.wallet.performance.title'), config('constants.wallet.performance.message'), true);
 
             //notify driver via mail
             Notification::route('mail', $driver->user->email)->notify((new PerformanceRewardNotification($driver->user->firstname, $driver['completed_rides'])));

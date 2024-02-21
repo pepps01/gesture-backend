@@ -75,6 +75,14 @@ return [
             'title' => "Trip Canceled",
             'message' => "Unfortunately, this trip cannot proceed further, because it was canceled by the Driver"
         ],
+        'driver_accepted' => [
+            'title' => "Trip Accepted",
+            'message' => "Your trip request has been accepted, your driver is on the way to pick you up"
+        ],
+        'driver_arrived' => [
+            'title' => "Driver Arrived PickUp",
+            'message' => "Your driver has arrived"
+        ],
         'paid' => [
             'title' => "Payment Completed",
             'message' => "Bag secured, payment for your successfull trip has been completed by the rider"
@@ -84,5 +92,5 @@ return [
             'message' => "Congratulations, you have arrived at your destination"
         ]
     ],
-    'fcm_secret' => 'AAAADO8205k:APA91bHuKK9_j4tN3UM5KhnXlqijdSw2UI1Q-gM9B3Or9rhAKbLTYRVQCEq0rylJntRxcXx4_a3gFHDuiFcyuC1ZGCC-z9QdVW4TcUo_vwN5fH0PEz6HjJpJaKkTfNRD334_VN7KbY3o'
+    'fcm_secret' => 'AAAADO8205k:APA91bHioHMBXQWwILZp17dH3FjYutOJWxKuveIbqZiVes0oX19cWJbqK4UZ5ayGPU7g4eFJBel4Po5QFN8xBjsPYzzlLZwxuJWy7DmTfPhkt4DW8SReyvTyqYd8TeRplYwShJM6GyA9'
 ];

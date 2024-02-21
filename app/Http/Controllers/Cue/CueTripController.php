@@ -73,7 +73,7 @@ class CueTripController extends Controller
         if ($trip->driver_id != null) {
             $driver = $trip->driver;
             //notify the driver
-            newNotification(auth()->user()->id, $driver->user_id, $trip->id, "Trip", config('constants.trip.rider_cancel.title'), config('constants.trip.rider_cancel.message'));
+            newNotification(auth()->user()->id, $driver->user_id, $trip->id, "Trip", config('constants.trip.rider_cancel.title'), config('constants.trip.rider_cancel.message'), true);
         }
         return ApiResponse::successResponseWithData(new TripResource($trip), "Trip was canceled successfully", Response::HTTP_ACCEPTED);
     }
@@ -135,7 +135,7 @@ class CueTripController extends Controller
         $this->create_trans_history($amount_after_comm, $data['payment_method'], 'payment for trip', $data['payment_reference'] ?? null, 'successfull', $driver->user);
 
         //notify the driver
-        newNotification(auth()->user()->id, $driver->user_id, $trip->id, "Trip", config('constants.trip.paid.title'), config('constants.trip.paid.message'));
+        newNotification(auth()->user()->id, $driver->user_id, $trip->id, "Trip", config('constants.trip.paid.title'), config('constants.trip.paid.message'), true);
 
         return ApiResponse::successResponseWithData(new TripResource($trip), "Payment has been completed Successfully", Response::HTTP_OK);
     }
@@ -161,7 +161,7 @@ class CueTripController extends Controller
         $review = DriverReview::create($data);
 
         //notify the driver
-        newNotification(auth()->user()->id, $user->id, $review->id, "DriverReview", config('constants.trip.paid.title'), config('constants.trip.paid.message'));
+        newNotification(auth()->user()->id, $user->id, $review->id, "DriverReview", config('constants.trip.paid.title'), config('constants.trip.paid.message'), true);
 
         $reviewResource = new DriverReviewResource($review);
         return ApiResponse::successResponseWithData($reviewResource, "Review was sent successfully", Response::HTTP_OK);
