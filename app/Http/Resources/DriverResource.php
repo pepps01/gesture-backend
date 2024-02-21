@@ -26,6 +26,7 @@ class DriverResource extends JsonResource
             'driversLicenceFront' => $this->drivers_licence_front ? $this->drivers_licence_front : null,
             'driversLicenceBack' => $this->drivers_licence_back ? $this->drivers_licence_back : null,
             'vehicle' => new VehicleResource($this->vehicle),
+            'avgRating'=>$this->reviews->avg('rating'),
             'reviews' => DriverReviewResource::collection($this->reviews)
         ];
     }
