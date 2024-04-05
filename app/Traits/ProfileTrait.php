@@ -67,9 +67,7 @@ trait ProfileTrait
 
     public function store_device_token($user, $data)
     {
-        $existingToken = UserDeviceToken::where('user_id', $user->id)
-            ->where('device_token', $data['device_token'])
-            ->first();
+        $existingToken = UserDeviceToken::where('user_id', $user->id)->first();
 
         if ($existingToken) {
             $existingToken->update(['device_token' => $data['device_token']]);

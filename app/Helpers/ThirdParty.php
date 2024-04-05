@@ -229,12 +229,12 @@ if (!function_exists('getBanks')) {
 
 if (!function_exists('firebase_push_notification')) {
     /**
-     * @param  string $token
+     * @param  string $userId
      * @param  object $data
      */
     function firebase_push_notification($userId, $data)
     {
-        $getDeviceToken = UserDeviceToken::where('user_id', $userId)->orderBy('created_at', 'DESC')->first();
+        $getDeviceToken = UserDeviceToken::where('user_id', $userId)->orderBy('updated_at', 'DESC')->first();
         try {
             $token = $getDeviceToken['device_token'];
             $postData = [];
