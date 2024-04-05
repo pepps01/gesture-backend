@@ -72,7 +72,7 @@ class Kernel extends HttpKernel
         'business_merchants' => \App\Http\Middleware\BusinessMerchantMiddleware::class,
         'personal_merchants' => \App\Http\Middleware\PersonalMerchantMiddleware::class,
         'consumer_or_merchant' => \App\Http\Middleware\MerchantAndConsumerMiddleware::class,
-        'driver_or_merchant' => \App\Http\Middleware\DriverAndRiderMiddleware::class,
+        'driver_or_rider' => \App\Http\Middleware\DriverAndRiderMiddleware::class,
         'driver' => \App\Http\Middleware\DriverMiddleware::class,
         'rider' => \App\Http\Middleware\RiderMiddleware::class,
         'admin' => \App\Http\Middleware\AdminMiddleware::class,
