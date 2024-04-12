@@ -5,6 +5,7 @@ namespace App\Traits;
 use App\Models\Admin;
 use App\Models\BankInformation;
 use App\Models\Consumer;
+use App\Models\CueChowVendor;
 use App\Models\Driver;
 use App\Models\Merchant;
 use App\Models\Rider;
@@ -37,6 +38,18 @@ trait ProfileTrait
             Rider::create([
                 'user_id' => $user['id'],
                 'home_location' => $data['address']
+            ]);
+        }
+        if ($user['role'] == "vendor") {
+            CueChowVendor::create([
+                'user_id' => $user['id'],
+                'business_name' => $data['business_name'],
+                'business_type' => $data['business_type'],
+                'restaurant_type_id' => $data['restaurant_type_id'] ?? null,
+                'no_of_stores' => $data['no_of_stores'],
+                'business_location' => $data['address'],
+                'business_phone' => $data['phone'],
+                'business_email' => $data['email'],
             ]);
         }
         $adminRoles =  $adminRoles = ['admin', 'superadmin'];

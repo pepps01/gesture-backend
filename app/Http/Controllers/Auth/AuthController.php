@@ -42,15 +42,11 @@ class AuthController extends Controller
             if (auth()->user()->is_active == 0) {
                 return ApiResponse::errorResponse('Unauthorized!, Your account has been deactivated, please contact the administrator', Response::HTTP_UNAUTHORIZED);
             }
-            // if (auth()->user()->email_verified_at == NULL) {
-            //     return ApiResponse::errorResponse('Account is Unverified!', Response::HTTP_UNAUTHORIZED);
-            // }
             //store device token
             if (isset($data['device_token'])) {
                 $this->store_device_token(auth()->user(), $data);
             }
-            $data = new UserResource(auth()->user());
-            return ApiResponse::successResponseWithData($data, 'Login successful', Response::HTTP_OK, $accessToken);
+            return ApiResponse::successResponseWithData(new UserResource(auth()->user()), 'Login successful', Response::HTTP_OK, $accessToken);
         }
 
         return ApiResponse::errorResponse('Invalid Login credentials', Response::HTTP_UNAUTHORIZED);

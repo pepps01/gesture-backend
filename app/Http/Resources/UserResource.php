@@ -27,6 +27,9 @@ class UserResource extends JsonResource
         if ($role == 'rider') {
             $profile = new RiderResource($this->profile);
         }
+        if ($role == 'vendor') {
+            $profile = new VendorResource($this->profile);
+        }
         $adminRoles =  $adminRoles = ['admin', 'superadmin'];
         if (in_array($role, $adminRoles)) {
             $profile = new AdminResource($this->profile);

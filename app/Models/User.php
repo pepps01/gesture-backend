@@ -89,6 +89,9 @@ class User extends Authenticatable implements MustVerifyEmail
         if ($role == 'rider') {
             return $this->hasOne(Rider::class, 'user_id');
         }
+        if ($role == 'vendor') {
+            return $this->hasOne(CueChowVendor::class, 'user_id');
+        }
         $adminRoles =  $adminRoles = ['admin', 'superadmin'];
         if (in_array($role, $adminRoles)) {
             return $this->hasOne(Admin::class, 'user_id');
