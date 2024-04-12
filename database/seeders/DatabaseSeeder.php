@@ -25,5 +25,6 @@ class DatabaseSeeder extends Seeder
         $this->call(TripLocationPricingEconomySeeder::class);
         $this->call(GeneralSettingSeeder::class);
         $this->call(CarListingSeeder::class);
+        $this->call(RestaurantTypeSeeder::class);
     }
 }

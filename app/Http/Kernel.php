@@ -75,6 +75,7 @@ class Kernel extends HttpKernel
         'driver_or_rider' => \App\Http\Middleware\DriverAndRiderMiddleware::class,
         'driver' => \App\Http\Middleware\DriverMiddleware::class,
         'rider' => \App\Http\Middleware\RiderMiddleware::class,
+        'vendor' => \App\Http\Middleware\VendorMiddleware::class,
         'admin' => \App\Http\Middleware\AdminMiddleware::class,
         'superadmin' => \App\Http\Middleware\SuperadminMiddleware::class
     ];

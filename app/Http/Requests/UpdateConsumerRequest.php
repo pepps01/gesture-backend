@@ -25,7 +25,7 @@ class UpdateConsumerRequest extends FormRequest
      */
     public function rules()
     {
-        $user = User::where('id', auth()->user()->id)->first();
+        $user = User::find(auth()->user()->id);
         return [
             //specifically for the user table
             'firstname' =>  ['nullable', 'string', 'max:255'],
@@ -37,12 +37,15 @@ class UpdateConsumerRequest extends FormRequest
                         ->where('application_name', $user->application_name);
                 })
             ],
+            'phone' => ['nullable', 'numeric', Rule::unique('users', 'phone')->where(function ($query) use ($user) {
+                return $query->where('id', '<>', $user->id)
+                    ->where('application_name', $user->application_name);
+            })],
             'address' => ['nullable', 'string'],
             'country_id' => ['nullable', 'integer', 'exists:countries,id'],
             'state_id' => ['nullable', 'integer', 'exists:states,id'],
             'lga_id' => ['nullable', 'integer', 'exists:lgas,id'],
             'gender' => ['nullable', 'string', Rule::in(['Male', 'Female'])],
-            'phone' => ['nullable', 'numeric', 'unique:users,phone,' . $user->id],
             'date_of_birth' => ['nullable', 'date'],
         ];
     }

@@ -4,6 +4,7 @@ use App\Http\Controllers\Cue\CueTripController;
 use App\Http\Controllers\Cue\RiderController;
 use App\Http\Controllers\CueDriver\DriverController;
 use App\Http\Controllers\CueDriver\TripController;
+use App\Http\Controllers\CueVendor\VendorController;
 use App\Http\Controllers\GeneralSOSController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,7 +25,7 @@ Route::group(['middleware' => ['auth:api', 'json.response', 'active', 'driver_or
     Route::get('sos/show/{sos}', [GeneralSOSController::class, 'sosDetails']);
 });
 
-//Cue Driver Management Routes
+//Cue Driver Routes
 Route::group(['prefix' => 'cueDriver', 'middleware' => ['auth:api', 'json.response', 'active', 'driver']], function () {
 
     //Driver profile management
@@ -59,7 +60,7 @@ Route::group(['prefix' => 'cueDriver', 'middleware' => ['auth:api', 'json.respon
     Route::delete('delete-trip/{trip}', [TripController::class, 'deleteTrip']);
 });
 
-//Cue Management Routes
+//Cue Rider Routes
 Route::group(['prefix' => 'cue', 'middleware' => ['auth:api', 'json.response', 'active', 'rider']], function () {
 
     //Rider profile Management
@@ -76,4 +77,12 @@ Route::group(['prefix' => 'cue', 'middleware' => ['auth:api', 'json.response', '
     Route::delete('delete-trip/{trip}', [CueTripController::class, 'deleteTrip']);
     Route::post('pay-for-trip/{trip}', [CueTripController::class, 'payForTrip']);
     Route::post('review-driver/{user}', [CueTripController::class, 'reviewDriver']);
+});
+
+
+//Cue Vendor Routes
+Route::group(['prefix' => 'cueChowVendor', 'middleware' => ['auth:api', 'json.response', 'active', 'vendor']], function () {
+
+    //Vendor profile management
+    Route::post('update-vendor', [VendorController::class, 'updateVendor']);
 });

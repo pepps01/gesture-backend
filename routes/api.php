@@ -32,7 +32,7 @@ Route::group(['middleware' => ['json.response']], function () {
 
     // Unauthenticated Routes
     Route::group(['prefix' => 'auth', 'middleware' => ['json.response']], function () {
-        Route::post('login/{application_name}', [AuthController::class, 'login'])->where('application_name', 'flip|cue|cueDriver|admin');
+        Route::post('login/{application_name}', [AuthController::class, 'login'])->where('application_name', 'flip|cue|cueDriver|cueChowVendor|admin');
         Route::post('register', [AuthController::class, 'register']);
         Route::post('verify-email/{application_name}', [VerificationController::class, 'verifyEmail'])->where('application_name', 'flip|cue|cueDriver|admin');
         Route::post('resend-verify-code/{application_name}', [VerificationController::class, 'resendVerifyCode'])->where('application_name', 'flip|cue|cueDriver|admin');
