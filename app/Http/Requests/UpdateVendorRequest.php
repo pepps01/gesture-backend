@@ -46,7 +46,7 @@ class UpdateVendorRequest extends FormRequest
             'business_type' => ['nullable', 'string', Rule::in('restaurant', 'supermarket', 'pharmacy')],
             'restaurant_type_id' => ['required_if:business_type,==,restaurant', 'numeric', 'exists:restaurant_types,id'],
             'no_of_stores' => ['nullable', 'numeric'],
-            'delivery_type' => ['nullable', 'string'],
+            'delivery_type' => ['nullable', 'string', Rule::in('instant', 'pre_order', 'both')],
             'tax_id' => ['nullable', 'string'],
             'opening_days' => ['nullable', 'array'],
             'opening_days.*' => ['required', 'string'],

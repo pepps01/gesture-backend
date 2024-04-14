@@ -4,13 +4,23 @@ use App\Http\Controllers\Cue\CueTripController;
 use App\Http\Controllers\Cue\RiderController;
 use App\Http\Controllers\CueDriver\DriverController;
 use App\Http\Controllers\CueDriver\TripController;
+use App\Http\Controllers\CueVendor\MealController;
 use App\Http\Controllers\CueVendor\VendorController;
+use App\Http\Controllers\GeneralController;
 use App\Http\Controllers\GeneralSOSController;
 use Illuminate\Support\Facades\Route;
 
-
+Route::get('cars', [GeneralController::class, 'getCars']);
+Route::get('manufacturers', [GeneralController::class, 'getManufacturers']);
+Route::get('models', [GeneralController::class, 'getModels']);
+Route::get('trip-pricing', [GeneralController::class, 'getTripPricing']);
+Route::get('trip-location-pricing/{status}', [GeneralController::class, 'getTripLocationPricing'])->where('status', 'essential|luxury|economy');
+Route::get('trip-location-pricing-by-id/{status}/{id}', [GeneralController::class, 'getTripLocationPricingByID'])->where('status', 'essential|luxury|economy');
+Route::get('trip-location-pricing-by-state/{status}/{state}', [GeneralController::class, 'getTripLocationPricingByState'])->where('status', 'essential|luxury|economy');
 Route::get('driver/driver-reviews/{driver}', [DriverController::class, 'getDriverReviews']);
 Route::get('rider/rider-reviews/{rider}', [RiderController::class, 'getRiderReviews']);
+Route::get('meal/index', [MealController::class, 'index']);
+Route::get('meal/show/{meal}', [MealController::class, 'show']);
 
 Route::group(['middleware' => ['auth:api', 'json.response', 'active', 'driver_or_rider']], function () {
     Route::post('update-trip-driver/{trip}', [CueTripController::class, 'updateDriverForTrip']);
@@ -85,4 +95,14 @@ Route::group(['prefix' => 'cueChowVendor', 'middleware' => ['auth:api', 'json.re
 
     //Vendor profile management
     Route::post('update-vendor', [VendorController::class, 'updateVendor']);
+    Route::post('set-opened-status/{status}', [VendorController::class, 'setStatus'])->where('status', 'true|false');
+
+    //Vendor meals management
+    Route::group(['prefix' => 'meal'], function () {
+        Route::post('store', [MealController::class, 'store']);
+        Route::post('update/{meal}', [MealController::class, 'update']);
+        Route::delete('delete/{meal}', [MealController::class, 'delete']);
+        Route::get('my-meals', [MealController::class, 'myMeals']);
+        Route::post('set-stock-status/{meal}/{status}', [MealController::class, 'setStockStatus']);
+    });
 });

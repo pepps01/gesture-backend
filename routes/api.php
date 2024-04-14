@@ -75,13 +75,6 @@ Route::group(['middleware' => ['json.response']], function () {
     Route::get('single-lga/{lga}', [GeneralController::class, 'getSingleLga']);
     Route::get('banks', [GeneralController::class, 'getBanks']);
     Route::get('single-bank/{bank}', [GeneralController::class, 'getSingleBank']);
-    Route::get('cars', [GeneralController::class, 'getCars']);
-    Route::get('manufacturers', [GeneralController::class, 'getManufacturers']);
-    Route::get('models', [GeneralController::class, 'getModels']);
-    Route::get('trip-pricing', [GeneralController::class, 'getTripPricing']);
-    Route::get('trip-location-pricing/{status}', [GeneralController::class, 'getTripLocationPricing'])->where('status', 'essential|luxury|economy');
-    Route::get('trip-location-pricing-by-id/{status}/{id}', [GeneralController::class, 'getTripLocationPricingByID'])->where('status', 'essential|luxury|economy');
-    Route::get('trip-location-pricing-by-state/{status}/{state}', [GeneralController::class, 'getTripLocationPricingByState'])->where('status', 'essential|luxury|economy');
 
 
     //Authenticated routes

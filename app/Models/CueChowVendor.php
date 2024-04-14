@@ -21,4 +21,9 @@ class CueChowVendor extends Model
     {
         return $this->belongsTo(RestaurantType::class);
     }
+
+    public function meals()
+    {
+        return $this->hasMany(CueChowMeal::class, 'vendor_id');
+    }
 }
