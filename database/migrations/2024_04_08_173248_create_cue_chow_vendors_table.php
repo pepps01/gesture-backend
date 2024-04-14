@@ -29,7 +29,7 @@ return new class extends Migration
             $table->string('closing_hours')->nullable();
             $table->string('tax_id')->nullable();
             $table->boolean('is_verified')->default(false);
-            $table->boolean('is_active')->default(false);
+            $table->boolean('is_opened')->default(false);
             $table->integer('ratings')->default(0);
             $table->timestamps();
         });

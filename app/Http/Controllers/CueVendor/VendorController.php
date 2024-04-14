@@ -35,4 +35,13 @@ class VendorController extends Controller
         $vendor->update($data);
         return ApiResponse::successResponseWithData(new UserResource($user), "Updated was Successfull", Response::HTTP_OK);
     }
+
+    public function setStatus($status)
+    {
+        $vendor = auth()->user()->profile;
+        $vendor->update([
+            'is_opened' => $status == 'true' ? 1 : 0
+        ]);
+        return ApiResponse::successResponse("Status set successfully", Response::HTTP_OK);
+    }
 }

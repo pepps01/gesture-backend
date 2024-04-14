@@ -30,7 +30,7 @@ class VendorResource extends JsonResource
             'closingHours' => $this->closing_hours,
             'taxID' => $this->tax_id,
             'isVerified' => boolval($this->is_verified),
-            'isActive' => boolval($this->is_active),
+            'isOpened' => boolval($this->is_opened),
             'ratings' => $this->ratings,
         ];
     }
