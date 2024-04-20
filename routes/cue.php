@@ -20,6 +20,7 @@ Route::get('trip-location-pricing-by-state/{status}/{state}', [GeneralController
 Route::get('driver/driver-reviews/{driver}', [DriverController::class, 'getDriverReviews']);
 Route::get('rider/rider-reviews/{rider}', [RiderController::class, 'getRiderReviews']);
 Route::get('meal/index', [MealController::class, 'index']);
+Route::get('restaurants', [MealController::class, 'getRestaurants']);
 Route::get('meal/show/{meal}', [MealController::class, 'show']);
 
 Route::group(['middleware' => ['auth:api', 'json.response', 'active', 'driver_or_rider']], function () {
