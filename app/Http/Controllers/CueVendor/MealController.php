@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CreateMealRequest;
 use App\Http\Requests\UpdateMealRequest;
 use App\Http\Resources\MealResource;
+use App\Http\Resources\VendorResource;
 use App\Models\CueChowMeal;
+use App\Models\CueChowVendor;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -17,7 +19,7 @@ class MealController extends Controller
 
     public function index(Request $request)
     {
-        $meals = CueChowMeal::orderBy('created_at', 'DESC')->paginate($request->limit);
+        $meals = CueChowMeal::orderBy('created_at', 'DESC')->filter($request->all())->paginate($request->limit);
         return ApiResponse::successResponseWithData(MealResource::collection($meals)->response()->getData(), "All meals retrieved", Response::HTTP_OK);
     }
 
@@ -74,5 +76,11 @@ class MealController extends Controller
     {
         $meal->delete();
         return ApiResponse::successResponse("Meal Deleted Successfully", Response::HTTP_OK);
+    }
+
+    public function getRestaurants(Request $request)
+    {
+        $restaurants = CueChowVendor::where('business_type', 'restaurant')->paginate($request->limit);
+        return ApiResponse::successResponseWithData(VendorResource::collection($restaurants)->response()->getData(), "Successfull", Response::HTTP_OK);
     }
 }
