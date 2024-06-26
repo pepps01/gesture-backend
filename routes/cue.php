@@ -109,5 +109,5 @@ Route::group(['prefix' => 'cueChowVendor', 'middleware' => ['auth:api', 'json.re
 });
 
 Route::get('/test-prod', function(){
-    return "test-app";
+    return "test-application";
 });
