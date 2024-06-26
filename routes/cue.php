@@ -107,3 +107,7 @@ Route::group(['prefix' => 'cueChowVendor', 'middleware' => ['auth:api', 'json.re
         Route::post('set-stock-status/{meal}/{status}', [MealController::class, 'setStockStatus']);
     });
 });
+
+Route::get('/test-prod', function(){
+    return "test-application";
+});
